@@ -11,595 +11,768 @@
 <meta name="description" content="주식 계좌 자산 일일 기록 트래커">
 <title>주식일지</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
 
+/* ══════════════════════════════════════
+   기본 다크 테마
+══════════════════════════════════════ */
 :root {
-  --bg: #0a0e1a;
-  --bg2: #0f1525;
-  --surface: #1a2035;
-  --surface2: #1e2a45;
-  --surface3: #243252;
-  --border: rgba(100,140,220,.12);
-  --border2: rgba(100,160,255,.20);
-  --text: #e8eeff;
-  --text2: #8fa8d8;
-  --text3: #4a6090;
-  --accent: #c8a06a;
-  --accent2: #7eb3f5;
-  --up: #f87171;
-  --down: #60a5fa;
-  --ki: #f59e0b;
-  --to: #60a5fa;
-  --ko: #34d399;
-  --ye: #c084fc;
-  --loan: #fb7185;
-  --extra: #34d399;
-  --glow-ki: rgba(245,158,11,.15);
-  --glow-to: rgba(96,165,250,.15);
-  --glow-ko: rgba(52,211,153,.15);
-  --glow-ye: rgba(192,132,252,.15);
+  --bg:      #0d1117;
+  --bg2:     #161b22;
+  --surface: #1c2333;
+  --surface2:#21273a;
+  --surface3:#283045;
+  --border:  rgba(48,60,90,.7);
+  --border2: rgba(70,100,160,.6);
+  --text:    #f0f4ff;
+  --text2:   #8b9abf;
+  --text3:   #4a5878;
+  --accent:  #58a6ff;
+  --accent2: #58a6ff;
+  --up:   #3fb950;
+  --down: #f85149;
+  --amt-up:   #f85149;
+  --amt-down: #58a6ff;
+  --ki: #d29922;
+  --to: #58a6ff;
+  --ko: #3fb950;
+  --ye: #bc8cff;
+  --loan: #f85149;
+  --extra: #3fb950;
+  --glow-ki: rgba(210,153,34,.1);
+  --glow-to: rgba(88,166,255,.1);
+  --glow-ko: rgba(63,185,80,.1);
+  --glow-ye: rgba(188,140,255,.1);
+  --card-radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.2);
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-/* ── Topbar ── */
-.topbar {
-  height: 58px; flex-shrink: 0;
-  background: rgba(15,15,19,.92);
-  backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--border);
-  padding: 0 28px;
-  display: flex; align-items: center; justify-content: space-between;
-  position: relative; z-index: 50;
-}
-.topbar::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(200,160,106,.04),transparent 40%); pointer-events:none; }
-.brand { display:flex; align-items:center; gap:10px; }
-.brand-icon { width:32px; height:32px; background:linear-gradient(135deg,#c8a06a,#7eb3f5); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; box-shadow:0 4px 14px rgba(200,160,106,.35); }
-.brand h1 { font-size:16px; font-weight:700; color:var(--text); letter-spacing:-.3px; }
-.brand h1 em { color:var(--accent); font-style:normal; }
-.topbar-right { display:flex; align-items:center; gap:10px; }
-.sync-pill {
-  display:flex; align-items:center; gap:7px;
-  font-size:12px; font-weight:500; color:var(--text2);
-  background:var(--surface2); padding:6px 14px; border-radius:20px;
-  border:1px solid var(--border2); cursor:pointer; transition:all .2s;
-}
-.sync-pill:hover { background:var(--surface3); color:var(--text); }
-.dot { width:7px; height:7px; border-radius:50%; background:var(--text3); flex-shrink:0; }
-.dot.ok { background:var(--up); box-shadow:0 0 6px rgba(74,222,128,.5); }
-.dot.err { background:var(--down); }
-.dot.ing { background:var(--ki); animation:pulse .9s infinite; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-/* ── Layout ── */
-.layout { display:grid; grid-template-columns:320px 1fr; flex:1; min-height:0; overflow:hidden; }
-
-/* ── Left panel ── */
-.left { background:var(--bg2); border-right:1px solid var(--border); overflow-y:auto; max-height:calc(100vh - 58px); scrollbar-width:thin; scrollbar-color:var(--surface3) transparent; }
-.left::-webkit-scrollbar { width:4px; }
-.left::-webkit-scrollbar-track { background:transparent; }
-.left::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:2px; }
-.left-inner { padding:18px 16px 36px; }
-
-/* ── Calendar ── */
-.cal-card { background:var(--surface); border-radius:14px; padding:16px; margin-bottom:16px; border:1px solid var(--border); }
-.cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.cal-nav button { background:var(--surface2); border:1px solid var(--border); color:var(--text2); width:28px; height:28px; border-radius:7px; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
-.cal-nav button:hover { background:var(--surface3); color:var(--text); }
-.cal-month { font-family:'DM Mono',monospace; font-size:13px; font-weight:700; color:var(--text); }
-.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
-.cal-dow { font-size:10px; color:var(--text3); text-align:center; padding:4px 0; font-weight:600; }
-.cal-dow:first-child { color:#f87171; } .cal-dow:last-child { color:#7eb3f5; }
-.cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:7px; font-size:12px; cursor:pointer; position:relative; font-family:'DM Mono',monospace; transition:all .12s; color:var(--text2); }
-.cal-day:hover { background:var(--surface2); color:var(--text); }
-.cal-day.other { color:var(--text3); }
-.cal-day.has-data { background:rgba(52,211,153,.12); color:var(--ko); font-weight:700; }
-.cal-day.has-data::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:3px; height:3px; border-radius:50%; background:var(--ko); }
-.cal-day.selected { background:linear-gradient(135deg,#c8a06a,#9a7040) !important; color:#fff !important; font-weight:700; box-shadow:0 4px 12px rgba(200,160,106,.4); }
-.cal-day.selected::after { background:rgba(255,255,255,.7); }
-.cal-day.today { outline:1.5px solid var(--accent2); outline-offset:-1.5px; }
-.cal-day.sun { color:#f87171; } .cal-day.sat { color:#7eb3f5; }
-.cal-sel-bar { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
-.cal-sel-bar .lbl { font-size:11px; color:var(--text3); }
-.cal-sel-bar .val { font-family:'DM Mono',monospace; font-size:12px; font-weight:600; color:var(--accent); }
-.cal-legend { display:flex; gap:12px; margin-top:8px; }
-.cal-li { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--text3); }
-.cal-dot { width:6px; height:6px; border-radius:50%; }
-
-/* ── Input ── */
-.sec-hdr { font-size:10px; font-weight:700; color:var(--text3); letter-spacing:1.8px; text-transform:uppercase; margin-bottom:10px; padding-left:2px; }
-.broker-hdr { display:flex; align-items:center; gap:8px; margin-top:14px; margin-bottom:6px; }
-.broker-badge { font-size:10px; font-weight:800; padding:3px 10px; border-radius:12px; letter-spacing:.3px; }
-.broker-line { flex:1; height:1px; }
-.bki .broker-badge { background:rgba(245,158,11,.15); color:#f59e0b; border:1px solid rgba(245,158,11,.3); }
-.bki .broker-line { background:rgba(245,158,11,.2); }
-.bto .broker-badge { background:rgba(96,165,250,.15); color:#60a5fa; border:1px solid rgba(96,165,250,.3); }
-.bto .broker-line { background:rgba(96,165,250,.2); }
-.bko .broker-badge { background:rgba(52,211,153,.15); color:#34d399; border:1px solid rgba(52,211,153,.3); }
-.bko .broker-line { background:rgba(52,211,153,.2); }
-.bye .broker-badge { background:rgba(192,132,252,.15); color:#c084fc; border:1px solid rgba(192,132,252,.3); }
-.bye .broker-line { background:rgba(192,132,252,.2); }
-
-.acc-row { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:4px; transition:border-color .15s, background .15s; }
-.acc-row:focus-within { border-color:var(--accent2); background:rgba(126,179,245,.04); }
-.acc-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); width:14px; text-align:center; flex-shrink:0; }
-.acc-name { font-size:12px; font-weight:600; color:var(--text2); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.acc-input { font-family:'DM Mono',monospace; font-size:13px; text-align:right; width:140px; background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:5px 9px; color:var(--text); outline:none; transition:border-color .15s; }
-.acc-input:focus { border-color:var(--accent2); }
-.acc-input::placeholder { color:var(--text3); }
-
-.ye-row { display:flex; align-items:center; gap:10px; background:rgba(192,132,252,.06); border:1px solid rgba(192,132,252,.25); border-radius:10px; padding:10px 13px; margin-top:6px; transition:all .15s; }
-.ye-row:focus-within { background:rgba(192,132,252,.10); border-color:rgba(192,132,252,.5); }
-.ye-label { font-size:12px; font-weight:700; color:#c084fc; flex:1; }
-.ye-input { font-family:'DM Mono',monospace; font-size:14px; text-align:right; width:145px; background:rgba(192,132,252,.12); border:1px solid rgba(192,132,252,.3); border-radius:8px; padding:6px 10px; color:#e0c8ff; outline:none; }
-.ye-input:focus { border-color:#c084fc; background:rgba(192,132,252,.18); }
-.ye-input::placeholder { color:rgba(192,132,252,.4); }
-
-.save-btn { width:100%; padding:13px; background:linear-gradient(135deg,#c8a06a,#7eb3f5); color:#0f0f13; font-family:'Pretendard','Noto Sans KR',sans-serif; font-size:14px; font-weight:800; border:none; border-radius:12px; cursor:pointer; margin-top:16px; letter-spacing:-.2px; transition:all .2s; box-shadow:0 4px 20px rgba(200,160,106,.25); }
-.save-btn:hover { transform:translateY(-1px); box-shadow:0 6px 26px rgba(200,160,106,.35); }
-.save-btn:active { transform:translateY(0); opacity:.9; }
-.save-msg { text-align:center; font-size:12px; color:var(--up); margin-top:9px; min-height:16px; }
-
-/* ── Right panel ── */
-.right { overflow-y:auto; max-height:calc(100vh - 58px); scrollbar-width:thin; scrollbar-color:var(--surface3) transparent; }
-.right::-webkit-scrollbar { width:4px; }
-.right::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:2px; }
-.right-inner { padding:16px 22px 30px; }
-
-/* ── Right tabs ── */
-.rtabs { display:flex; gap:2px; margin-bottom:14px; background:var(--surface); border-radius:12px; padding:4px; width:fit-content; border:1px solid var(--border); }
-.rtab { padding:6px 18px; font-size:13px; font-weight:600; cursor:pointer; border:none; background:transparent; color:var(--text2); border-radius:9px; transition:all .18s; }
-.rtab:hover { color:var(--text); }
-.rtab.on { background:var(--surface3); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,.3); }
-.rpage { display:none; } .rpage.on { display:block; }
-
-/* ── Month selector ── */
-.month-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-.month-row button.nav { background:var(--surface); border:1px solid var(--border); color:var(--text2); width:32px; height:32px; border-radius:8px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
-.month-row button.nav:hover { background:var(--surface2); color:var(--text); }
-.month-lbl { font-family:'DM Mono',monospace; font-size:15px; font-weight:700; color:var(--text); }
-.month-row-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
-.sync-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text2); font-size:12px; font-weight:600; padding:6px 14px; border-radius:8px; cursor:pointer; font-family:'Pretendard','Noto Sans KR',sans-serif; transition:all .15s; }
-.sync-btn:hover { background:var(--surface3); color:var(--text); }
-.pdf-btn { background:linear-gradient(135deg,rgba(200,160,106,.2),rgba(200,160,106,.1)); border:1px solid rgba(200,160,106,.4); color:var(--accent); font-size:12px; font-weight:700; padding:6px 14px; border-radius:8px; cursor:pointer; font-family:'Pretendard','Noto Sans KR',sans-serif; transition:all .15s; display:flex; align-items:center; gap:5px; }
-.pdf-btn:hover { background:linear-gradient(135deg,rgba(200,160,106,.3),rgba(200,160,106,.15)); border-color:rgba(200,160,106,.6); color:#e8c080; }
-
-/* ── 인쇄(PDF) 전용 스타일 ── */
-@media print {
-  /* 화면 UI 모두 숨김 */
-  .topbar, .left, .rtabs, .month-row, .mob-nav,
-  .overlay, .loader, .chart-type-btns,
-  .acc-date-nav .nav-sm, .tbox-hdr .nav-sm,
-  .pdf-btn, .sync-btn { display:none !important; }
-
-  /* 레이아웃 리셋 */
-  html, body { background:#fff !important; color:#111 !important; overflow:visible !important; height:auto !important; }
-  body { display:block !important; }
-  .layout { display:block !important; }
-  .right { display:block !important; max-height:none !important; overflow:visible !important; }
-  .right-inner { padding:0 !important; }
-  .rpage { display:none !important; }
-  .rpage.on { display:block !important; }
-  #r-dashboard { display:block !important; }
-
-  /* PDF 헤더 */
-  .pdf-header { display:block !important; }
-
-  /* 카드/차트 배경 색상 인쇄 강제 */
-  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-
-  /* 카드 배경 밝게 */
-  .kpi, .bpill, .cbox, .tbox, .broker-pills { break-inside:avoid; }
-  .kpi { background:#f8f6f2 !important; border:1px solid #d0c8bc !important; }
-  .cbox { background:#f8f6f2 !important; border:1px solid #d0c8bc !important; }
-  .tbox { background:#f8f6f2 !important; border:1px solid #d0c8bc !important; }
-
-  /* 텍스트 색상 */
-  .kpi-lbl, .bpill-lbl, .ctitle { color:#666 !important; }
-  .kpi-val, .bpill-val { color:#111 !important; }
-  .text2 { color:#555 !important; }
-
-  /* 표 */
-  table { border-collapse:collapse !important; }
-  thead th { background:#2e2118 !important; color:#fff !important; padding:8px 12px !important; }
-  tbody td { padding:8px 12px !important; border-bottom:1px solid #e0d8d0 !important; color:#111 !important; }
-  .broker-sep td { background:#f0ece6 !important; }
-  .total-row td { background:#2e2118 !important; color:#f0c080 !important; }
-
-  /* 페이지 여백 */
-  @page { margin:15mm 12mm; size:A4 portrait; }
-
-  /* 차트 크기 고정 */
-  canvas { max-width:100% !important; }
-  .chart-row { grid-template-columns:1fr 1fr !important; gap:12px !important; }
-  .kpi-grid { grid-template-columns:repeat(4,1fr) !important; }
-  .broker-pills { grid-template-columns:repeat(4,1fr) !important; }
-}
-
-/* ── KPI cards ── */
-.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px; }
-.kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 14px; position:relative; overflow:hidden; transition:border-color .2s; }
-.kpi::before { content:''; position:absolute; inset:0; border-radius:14px; opacity:0; transition:opacity .2s; }
-.kpi:hover { border-color:var(--border2); }
-.kpi.wide { grid-column:span 2; }
-.kpi-lbl { font-size:10px; font-weight:600; color:var(--text3); margin-bottom:6px; letter-spacing:.3px; text-transform:uppercase; }
-.kpi-val { font-family:'DM Mono',monospace; font-size:19px; font-weight:700; color:var(--text); line-height:1.1; word-break:break-all; }
-.kpi-sub { font-family:'DM Mono',monospace; font-size:11px; margin-top:5px; }
-.kpi-glow { position:absolute; width:60px; height:60px; border-radius:50%; filter:blur(22px); right:-6px; top:-6px; opacity:.6; pointer-events:none; }
-.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--text2)}
-
-/* ── Broker pills ── */
-.broker-pills { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
-.bpill { border-radius:12px; padding:12px 12px; border:1px solid; position:relative; overflow:hidden; }
-.bpill::before { content:''; position:absolute; inset:0; opacity:.08; }
-.bpill-lbl { font-size:9px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; margin-bottom:8px; }
-.bpill-val { font-family:'DM Mono',monospace; font-size:15px; font-weight:700; word-break:break-all; margin-bottom:3px; }
-.bpill-delta { font-family:'DM Mono',monospace; font-size:11px; }
-.bpill.ki { background:var(--glow-ki); border-color:rgba(245,158,11,.25); } .bpill.ki .bpill-lbl { color:var(--ki); }
-.bpill.to { background:var(--glow-to); border-color:rgba(96,165,250,.25); } .bpill.to .bpill-lbl { color:var(--to); }
-.bpill.ko { background:var(--glow-ko); border-color:rgba(52,211,153,.25); } .bpill.ko .bpill-lbl { color:var(--ko); }
-.bpill.ye { background:var(--glow-ye); border-color:rgba(192,132,252,.25); } .bpill.ye .bpill-lbl { color:var(--ye); }
-
-/* ── Chart sections ── */
-.chart-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
-.cbox { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 18px; }
-.cbox-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:6px; }
-.cbox-title { font-size:13px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:7px; position:relative; }
-.cbox-title .period { font-size:10px; font-weight:500; background:var(--surface2); color:var(--text3); padding:2px 8px; border-radius:6px; border:1px solid var(--border); }
-
-/* chart type toggle */
-.chart-type-btns { display:flex; gap:3px; background:var(--surface2); border-radius:8px; padding:3px; border:1px solid var(--border); }
-.ct-btn { padding:4px 9px; font-size:10px; font-weight:700; cursor:pointer; border:none; background:transparent; color:var(--text3); border-radius:6px; transition:all .15s; white-space:nowrap; letter-spacing:.2px; }
-.ct-btn:hover { color:var(--text2); }
-.ct-btn.on { background:var(--surface3); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.3); }
-canvas { width:100%!important; display:block; }
-
-/* ── Day navigator ── */
-.day-nav { display:flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:3px 6px; margin-left:6px; }
-.day-lbl { font-family:'DM Mono',monospace; font-size:12px; font-weight:700; color:var(--accent); min-width:80px; text-align:center; white-space:nowrap; }
-.acc-date-nav { display:flex; align-items:center; gap:6px; }
-.nav-sm { background:var(--surface2); border:1px solid var(--border); color:var(--text2); width:24px; height:24px; border-radius:6px; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
-.nav-sm:hover { background:var(--surface3); color:var(--text); }
-.nav-sm:disabled { opacity:.3; cursor:default; }
-
-/* ── Account table ── */
-.tbox { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:14px; }
-.tbox-hdr { padding:12px 18px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
-.tbox-title { font-size:13px; font-weight:700; color:var(--text); }
-.tbox-sub { font-size:12px; font-weight:700; color:var(--accent2); font-family:'DM Mono',monospace; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-thead th { padding:9px 16px; text-align:left; font-size:10px; font-weight:700; color:var(--text3); letter-spacing:.5px; text-transform:uppercase; border-bottom:1px solid var(--border); background:var(--bg2); }
-thead th:not(:first-child) { text-align:right; }
-tbody td { padding:10px 16px; border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle; }
-tbody td:not(:first-child) { text-align:right; font-family:'DM Mono',monospace; font-size:14px; white-space:nowrap; }
-tbody tr:hover td { background:var(--surface2); }
-tbody tr:last-child td { border-bottom:none; }
-.broker-sep td { background:var(--bg2)!important; padding:7px 16px!important; }
-.broker-sep td:first-child { font-size:11px; font-weight:700; }
-.total-row td { background:rgba(200,160,106,.08)!important; font-weight:700; font-family:'DM Mono',monospace; font-size:13px; color:var(--accent); border-top:1px solid rgba(200,160,106,.2); }
-.nb { font-size:10px; font-weight:800; padding:2px 7px; border-radius:8px; }
-.nb-ki{background:rgba(245,158,11,.15);color:#f59e0b}.nb-to{background:rgba(96,165,250,.15);color:#60a5fa}.nb-ko{background:rgba(52,211,153,.15);color:#34d399}.nb-ye{background:rgba(192,132,252,.15);color:#c084fc}
-.bar-wrap { display:inline-flex; width:70px; height:4px; background:var(--surface3); border-radius:2px; overflow:hidden; vertical-align:middle; margin-left:8px; }
-.bar-fill { height:100%; border-radius:2px; }
-
-/* ── History ── */
-.hist-list { display:flex; flex-direction:column; gap:12px; }
-.hist-entry { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
-.hist-hdr { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--bg2); }
-.hist-date { font-family:'DM Mono',monospace; font-size:13px; font-weight:700; color:var(--text); }
-.hist-total { font-family:'DM Mono',monospace; font-size:14px; font-weight:700; color:var(--accent); }
-.hist-del { background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.25); color:#f87171; font-size:11px; font-weight:700; padding:5px 12px; border-radius:8px; cursor:pointer; font-family:'Pretendard','Noto Sans KR',sans-serif; transition:all .15s; }
-.hist-del:hover { background:rgba(248,113,113,.2); }
-.hist-grid { display:grid; grid-template-columns:repeat(5,1fr); }
-.hist-col { padding:12px 14px; border-right:1px solid var(--border); }
-.hist-col:last-child { border-right:none; }
-.hist-blbl { font-size:10px; font-weight:800; letter-spacing:.3px; margin-bottom:8px; }
-.hist-acc { margin-bottom:6px; }
-.hist-aname { font-size:10px; color:var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.hist-aval { font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); }
-.empty { text-align:center; padding:60px 20px; color:var(--text3); font-size:14px; line-height:2.2; }
-
-/* ── Settings modal ── */
-.overlay { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:400; display:none; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
-.overlay.on { display:flex; }
-.modal { background:var(--surface); border:1px solid var(--border2); border-radius:20px; padding:28px; width:480px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
-.modal h2 { font-size:17px; font-weight:700; margin-bottom:6px; color:var(--text); }
-.modal p { font-size:12px; color:var(--text2); line-height:1.7; margin-bottom:16px; }
-.url-inp { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--border2); font-size:12px; font-family:'DM Mono',monospace; background:var(--bg); color:var(--text); outline:none; margin-bottom:14px; }
-.url-inp:focus { border-color:var(--accent2); }
-.mbtns { display:flex; gap:8px; }
-.mbtn { flex:1; padding:12px; border:none; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:'Pretendard','Noto Sans KR',sans-serif; transition:all .15s; }
-.mbtn.pri { background:linear-gradient(135deg,#c8a06a,#a07848); color:#fff; }
-.mbtn.dan { background:rgba(248,113,113,.12); color:#f87171; border:1px solid rgba(248,113,113,.25); }
-.mbtn.sec { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
-.merr { font-size:12px; color:var(--down); min-height:16px; text-align:center; margin-top:10px; }
-
-/* ── Loader ── */
-.loader { position:fixed; inset:0; background:rgba(15,15,19,.85); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:500; gap:14px; backdrop-filter:blur(4px); }
-.loader.on { display:flex; }
-.spin { width:36px; height:36px; border:3px solid var(--surface3); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
-@keyframes spin { to { transform:rotate(360deg); } }
-.loader p { font-size:13px; color:var(--text2); }
 
 /* ══════════════════════════════════════
-   모바일 / 태블릿 반응형
+   컬러 테마 5종
 ══════════════════════════════════════ */
+body.theme-navy {
+  --bg:#0b0f1e;--bg2:#111827;--surface:#151d30;--surface2:#1c2640;--surface3:#243050;
+  --border:rgba(99,131,206,.18);--border2:rgba(99,131,206,.3);
+  --text:#e8edf8;--text2:#9baad0;--text3:#5a6a90;
+  --accent:#f0c060;--accent2:#f0c060;--ko:#60d0a0;
+  --up:#3fb950;--down:#f85149;
+  --amt-up:#f85149;--amt-down:#5b9bf8;
+  --ki:#f0c060;--to:#5b9bf8;--to2:#2D61E5;
+}
+body.theme-forest {
+  --bg:#091510;--bg2:#0f1f18;--surface:#132b20;--surface2:#1a3828;--surface3:#214530;
+  --border:rgba(52,211,153,.15);--border2:rgba(52,211,153,.3);
+  --text:#d8f4e8;--text2:#80b8a0;--text3:#4a7860;
+  --accent:#34d399;--accent2:#34d399;--ko:#34d399;
+  --up:#3fb950;--down:#f85149;
+  --amt-up:#f85149;--amt-down:#58a6ff;
+}
+body.theme-crimson {
+  --bg:#110808;--bg2:#1c0f0f;--surface:#261414;--surface2:#321a1a;--surface3:#3e2020;
+  --border:rgba(200,80,80,.18);--border2:rgba(200,80,80,.3);
+  --text:#f8e8e0;--text2:#c08878;--text3:#805848;
+  --accent:#f59e0b;--accent2:#f59e0b;--ko:#f59e0b;
+  --up:#3fb950;--down:#f85149;
+  --amt-up:#f85149;--amt-down:#58a6ff;
+}
+body.theme-arctic {
+  --bg:#080e14;--bg2:#0e1820;--surface:#12202e;--surface2:#192a3a;--surface3:#203448;
+  --border:rgba(56,189,248,.15);--border2:rgba(56,189,248,.28);
+  --text:#ddf0fc;--text2:#7ab0d0;--text3:#4a7090;
+  --accent:#38bdf8;--accent2:#38bdf8;--ko:#38bdf8;
+  --up:#3fb950;--down:#f85149;
+  --amt-up:#f85149;--amt-down:#38bdf8;
+}
+body.theme-sunset {
+  --bg:#0d0814;--bg2:#140e20;--surface:#1c1230;--surface2:#261840;--surface3:#301f50;
+  --border:rgba(167,139,250,.16);--border2:rgba(167,139,250,.3);
+  --text:#f0e8ff;--text2:#a890d8;--text3:#7060a0;
+  --accent:#c084fc;--accent2:#c084fc;--ko:#c084fc;
+  --up:#3fb950;--down:#f85149;
+  --amt-up:#f85149;--amt-down:#58a6ff;
+}
 
-/* ── 모바일 바텀 내비게이션 (기본 숨김) ── */
+/* ── 라이트 모드 ── */
+body.light-mode {
+  --bg:#f4f6fb;--bg2:#e8ecf4;--surface:#ffffff;--surface2:#f0f2f8;--surface3:#e4e8f2;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);
+  --text:#0d1117;--text2:#586070;--text3:#8090a8;
+  --accent:#0969da;--accent2:#0969da;
+  --up:#1a7f37;--down:#cf222e;
+  --amt-up:#cf222e;--amt-down:#0969da;
+  --ki:#9a6700;--to:#0969da;--ko:#1a7f37;--ye:#8250df;
+  --shadow:0 1px 3px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.07);
+  --glow-ki:rgba(154,103,0,.08);--glow-to:rgba(9,105,218,.08);
+  --glow-ko:rgba(26,127,55,.08);--glow-ye:rgba(130,80,223,.08);
+}
+
+/* ══════════════════════════════════════
+   기본 리셋
+══════════════════════════════════════ */
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:'Pretendard','Noto Sans KR',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; flex-direction:column;
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+
+/* ══════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════ */
+.topbar {
+  height:52px; flex-shrink:0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:relative; z-index:50;
+  box-shadow:0 1px 0 var(--border);
+}
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-icon { display:none; }
+.brand h1 {
+  font-size:15px; font-weight:800; color:var(--text);
+  letter-spacing:-.5px;
+}
+.topbar-right { display:flex; align-items:center; gap:8px; }
+.sync-pill {
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:600; color:var(--text2);
+  background:var(--surface2); padding:5px 12px; border-radius:8px;
+  border:1px solid var(--border); cursor:pointer; transition:all .15s;
+}
+.sync-pill:hover { background:var(--surface3); color:var(--text); }
+.dot { width:6px; height:6px; border-radius:50%; background:var(--text3); flex-shrink:0; }
+.dot.ok  { background:#3fb950; box-shadow:0 0 5px rgba(63,185,80,.5); }
+.dot.err { background:#f85149; }
+.dot.ing { background:#d29922; animation:pulse .9s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.35} }
+#stxt { font-size:11px; }
+
+.pc-theme-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  color:var(--text2); font-size:12px; font-weight:600;
+  padding:5px 12px; border-radius:8px; cursor:pointer;
+  font-family:inherit; transition:all .15s;
+}
+.pc-theme-btn:hover { background:var(--surface3); color:var(--text); }
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.layout { display:grid; grid-template-columns:300px 1fr; flex:1; min-height:0; overflow:hidden; }
+
+/* ── Left panel ── */
+.left {
+  background:var(--bg2); border-right:1px solid var(--border);
+  overflow-y:auto; max-height:calc(100vh - 52px);
+  scrollbar-width:thin; scrollbar-color:var(--surface3) transparent;
+}
+.left::-webkit-scrollbar { width:3px; }
+.left::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:2px; }
+.left-inner { padding:16px 14px 40px; }
+
+/* ── Right panel ── */
+.right {
+  overflow-y:auto; max-height:calc(100vh - 52px);
+  scrollbar-width:thin; scrollbar-color:var(--surface3) transparent;
+  background:var(--bg);
+}
+.right::-webkit-scrollbar { width:3px; }
+.right::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:2px; }
+.right-inner { padding:18px 22px 36px; }
+
+/* ── Right tabs ── */
+.rtabs {
+  display:flex; gap:1px; margin-bottom:16px;
+  background:var(--surface2); border-radius:8px; padding:3px;
+  width:fit-content; border:1px solid var(--border);
+}
+.rtab {
+  padding:5px 16px; font-size:12px; font-weight:600;
+  cursor:pointer; border:none; background:transparent;
+  color:var(--text3); border-radius:6px; transition:all .15s;
+  font-family:inherit;
+}
+.rtab:hover { color:var(--text2); }
+.rtab.on { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.3); }
+.rpage { display:none; }
+.rpage.on { display:block; }
+
+/* ══════════════════════════════════════
+   CALENDAR
+══════════════════════════════════════ */
+.cal-card {
+  background:var(--surface); border-radius:var(--card-radius);
+  padding:14px; margin-bottom:12px; border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.cal-nav button {
+  background:var(--surface2); border:1px solid var(--border);
+  color:var(--text2); width:26px; height:26px; border-radius:6px;
+  font-size:14px; cursor:pointer; display:flex; align-items:center;
+  justify-content:center; transition:all .12s;
+}
+.cal-nav button:hover { background:var(--surface3); color:var(--text); }
+.cal-month { font-size:13px; font-weight:700; color:var(--text); letter-spacing:-.2px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-dow { font-size:9px; color:var(--text3); text-align:center; padding:3px 0; font-weight:700; letter-spacing:.5px; }
+.cal-dow:first-child { color:var(--down); }
+.cal-dow:last-child  { color:var(--accent); }
+.cal-day {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  border-radius:6px; font-size:11px; cursor:pointer; position:relative;
+  font-family:'DM Mono',monospace; transition:all .1s; color:var(--text2);
+}
+.cal-day:hover { background:var(--surface2); color:var(--text); }
+.cal-day.other { color:var(--text3); }
+.cal-day.has-data {
+  background:rgba(63,185,80,.1); color:var(--ko); font-weight:700;
+}
+.cal-day.has-data::after {
+  content:''; position:absolute; bottom:2px; left:50%;
+  transform:translateX(-50%); width:3px; height:3px;
+  border-radius:50%; background:var(--ko);
+}
+.cal-day.selected {
+  background:var(--accent) !important; color:#fff !important;
+  font-weight:700; box-shadow:0 2px 8px rgba(88,166,255,.4);
+}
+.cal-day.selected::after { background:rgba(255,255,255,.7); }
+.cal-day.today { outline:1.5px solid var(--accent2); outline-offset:-1.5px; }
+.cal-day.sun { color:var(--down); }
+.cal-day.sat { color:var(--accent); }
+.cal-sel-bar {
+  margin-top:8px; padding-top:8px; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.cal-sel-bar .lbl { font-size:10px; color:var(--text3); }
+.cal-sel-bar .val { font-family:'DM Mono',monospace; font-size:11px; font-weight:600; color:var(--accent); }
+.cal-legend { display:flex; gap:10px; margin-top:7px; }
+.cal-li { display:flex; align-items:center; gap:4px; font-size:9px; color:var(--text3); }
+.cal-dot { width:5px; height:5px; border-radius:50%; }
+
+/* ══════════════════════════════════════
+   INPUT SECTION
+══════════════════════════════════════ */
+.sec-hdr {
+  font-size:9px; font-weight:700; color:var(--text3);
+  letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:8px; padding-left:2px;
+}
+.broker-hdr { display:flex; align-items:center; gap:8px; margin-top:12px; margin-bottom:5px; }
+.broker-badge {
+  font-size:9px; font-weight:800; padding:2px 9px;
+  border-radius:10px; letter-spacing:.3px;
+}
+.broker-line { flex:1; height:1px; }
+.bki .broker-badge { background:rgba(210,153,34,.1); color:var(--ki); border:1px solid rgba(210,153,34,.25); }
+.bki .broker-line  { background:rgba(210,153,34,.2); }
+.bto .broker-badge { background:rgba(88,166,255,.1); color:var(--to); border:1px solid rgba(88,166,255,.25); }
+.bto .broker-line  { background:rgba(88,166,255,.2); }
+.bko .broker-badge { background:rgba(63,185,80,.1); color:var(--ko); border:1px solid rgba(63,185,80,.25); }
+.bko .broker-line  { background:rgba(63,185,80,.2); }
+.bye .broker-badge { background:rgba(188,140,255,.1); color:var(--ye); border:1px solid rgba(188,140,255,.25); }
+.bye .broker-line  { background:rgba(188,140,255,.2); }
+
+.acc-row {
+  display:flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; padding:7px 10px; margin-bottom:3px;
+  transition:border-color .12s, background .12s;
+}
+.acc-row:focus-within { border-color:var(--accent); background:rgba(88,166,255,.04); }
+.acc-num  { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); width:12px; text-align:center; flex-shrink:0; }
+.acc-name { font-size:11px; font-weight:600; color:var(--text2); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.acc-input {
+  font-family:'DM Mono',monospace; font-size:12px; text-align:right;
+  width:130px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; padding:4px 8px; color:var(--text); outline:none;
+  transition:border-color .12s;
+}
+.acc-input:focus { border-color:var(--accent); }
+.acc-input::placeholder { color:var(--text3); }
+
+.ye-row {
+  display:flex; align-items:center; gap:10px;
+  background:rgba(188,140,255,.05); border:1px solid rgba(188,140,255,.2);
+  border-radius:8px; padding:9px 12px; margin-top:5px; transition:all .12s;
+}
+.ye-row:focus-within { background:rgba(188,140,255,.08); border-color:rgba(188,140,255,.4); }
+.ye-label  { font-size:11px; font-weight:700; color:var(--ye); flex:1; }
+.ye-input  {
+  font-family:'DM Mono',monospace; font-size:13px; text-align:right;
+  width:138px; background:rgba(188,140,255,.1); border:1px solid rgba(188,140,255,.25);
+  border-radius:7px; padding:5px 9px; color:#e0c8ff; outline:none;
+}
+.ye-input:focus { border-color:var(--ye); }
+.ye-input::placeholder { color:rgba(188,140,255,.4); }
+
+.save-btn {
+  width:100%; padding:11px;
+  background:var(--accent); color:#fff;
+  font-family:inherit; font-size:13px; font-weight:700;
+  border:none; border-radius:8px; cursor:pointer;
+  margin-top:14px; letter-spacing:-.2px; transition:all .15s;
+  box-shadow:0 2px 8px rgba(88,166,255,.3);
+}
+.save-btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
+.save-btn:active { transform:translateY(0); opacity:.9; }
+.save-msg { text-align:center; font-size:11px; color:var(--up); margin-top:8px; min-height:15px; }
+
+/* ══════════════════════════════════════
+   MONTH ROW
+══════════════════════════════════════ */
+.month-row {
+  display:flex; align-items:center; gap:5px;
+  margin-bottom:14px; flex-wrap:nowrap; overflow:hidden;
+}
+.month-row button.nav {
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text2); width:28px; height:28px; border-radius:7px;
+  font-size:15px; cursor:pointer; display:flex; align-items:center;
+  justify-content:center; transition:all .12s; flex-shrink:0;
+}
+.month-row button.nav:hover { background:var(--surface2); color:var(--text); }
+.month-lbl { font-size:14px; font-weight:800; color:var(--text); letter-spacing:-.5px; white-space:nowrap; flex-shrink:0; }
+.month-row-right { margin-left:auto; display:flex; align-items:center; gap:5px; flex-shrink:0; }
+.day-nav {
+  display:flex; align-items:center; gap:3px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:7px; padding:2px 4px; flex-shrink:0;
+}
+.day-lbl { font-size:11px; font-weight:700; color:var(--text); min-width:36px; text-align:center; white-space:nowrap; cursor:pointer; }
+.acc-date-nav { display:flex; align-items:center; gap:5px; }
+.nav-sm {
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text2); width:22px; height:22px; border-radius:5px;
+  font-size:13px; cursor:pointer; display:flex; align-items:center;
+  justify-content:center; transition:all .12s;
+}
+.nav-sm:hover { background:var(--surface2); color:var(--text); }
+.nav-sm:disabled { opacity:.25; cursor:default; }
+
+.sync-btn {
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text2); font-size:11px; font-weight:600;
+  padding:5px 11px; border-radius:7px; cursor:pointer;
+  font-family:inherit; transition:all .12s;
+}
+.sync-btn:hover { background:var(--surface2); color:var(--text); }
+
+.hide-amt-btn {
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text2); font-size:15px; font-weight:600;
+  padding:4px 8px; border-radius:7px; cursor:pointer;
+  font-family:inherit; transition:all .12s;
+}
+.hide-amt-btn:hover { background:var(--surface2); color:var(--text); }
+.hide-amt-btn.active { background:rgba(248,81,73,.12); border-color:rgba(248,81,73,.3); color:#f85149; }
+
+/* ══════════════════════════════════════
+   KPI CARDS
+══════════════════════════════════════ */
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+.kpi {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--card-radius); padding:14px 16px;
+  position:relative; overflow:hidden;
+  box-shadow:var(--shadow); transition:border-color .15s;
+}
+.kpi:hover { border-color:var(--border2); }
+.kpi.wide { grid-column:span 2; }
+.kpi-glow {
+  position:absolute; width:80px; height:80px; border-radius:50%;
+  filter:blur(30px); right:-10px; top:-10px; opacity:.4; pointer-events:none;
+}
+.kpi-lbl {
+  font-size:10px; font-weight:600; color:var(--text3);
+  margin-bottom:8px; letter-spacing:.4px; text-transform:uppercase;
+}
+.kpi.wide .kpi-lbl { font-size:11px; }
+.kpi-val {
+  font-family:'DM Mono',monospace; font-size:20px; font-weight:700;
+  color:var(--text); line-height:1.1; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.kpi-sub {
+  font-family:'DM Mono',monospace; font-size:13px; font-weight:600;
+  margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.up   { color:var(--amt-up);   }
+.down { color:var(--amt-down); }
+.flat { color:var(--text2);}
+
+/* ══════════════════════════════════════
+   BROKER PILLS
+══════════════════════════════════════ */
+.broker-pills { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+.bpill {
+  border-radius:var(--card-radius); padding:12px 14px;
+  border:1px solid; position:relative; overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.bpill-lbl { font-size:11px; font-weight:800; letter-spacing:.3px; text-transform:uppercase; margin-bottom:6px; }
+.bpill-val { font-family:'DM Mono',monospace; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+.bpill-delta { font-family:'DM Mono',monospace; font-size:13px; font-weight:600; white-space:nowrap; }
+.bpill.ki { background:var(--glow-ki); border-color:rgba(210,153,34,.2); } .bpill.ki .bpill-lbl { color:var(--ki); }
+.bpill.to { background:var(--glow-to); border-color:rgba(88,166,255,.2); } .bpill.to .bpill-lbl { color:var(--to); }
+.bpill.ko { background:var(--glow-ko); border-color:rgba(63,185,80,.2);  } .bpill.ko .bpill-lbl { color:var(--ko); }
+.bpill.ye { background:var(--glow-ye); border-color:rgba(188,140,255,.2);}  .bpill.ye .bpill-lbl { color:var(--ye); }
+
+/* ══════════════════════════════════════
+   CHART CARDS
+══════════════════════════════════════ */
+.chart-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.cbox {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--card-radius); padding:16px;
+  box-shadow:var(--shadow);
+}
+.cbox-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:12px; flex-wrap:wrap; gap:6px;
+}
+.cbox-title {
+  font-size:12px; font-weight:700; color:var(--text);
+  display:flex; align-items:center; gap:6px;
+}
+.cbox-title .period {
+  font-size:9px; font-weight:600; background:var(--surface2);
+  color:var(--text3); padding:2px 7px; border-radius:5px; border:1px solid var(--border);
+}
+.chart-canvas-outer { width:100%; aspect-ratio:10/7; position:relative; overflow:hidden; }
+.chart-canvas-outer canvas { position:absolute; inset:0; width:100%!important; height:100%!important; display:block; }
+
+.chart-type-btns {
+  display:flex; gap:2px; background:var(--surface2);
+  border-radius:7px; padding:2px; border:1px solid var(--border);
+}
+.ct-btn {
+  padding:3px 8px; font-size:10px; font-weight:600; cursor:pointer;
+  border:none; background:transparent; color:var(--text3);
+  border-radius:5px; transition:all .12s; white-space:nowrap; font-family:inherit;
+}
+.ct-btn:hover { color:var(--text2); }
+.ct-btn.on { background:var(--surface3); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.ct-btn.all-days-btn { border-left:1px solid var(--border); border-radius:5px; }
+canvas { width:100%!important; display:block; height:auto!important; }
+
+.tc-ym-pill {
+  font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;
+  background:var(--surface2); color:var(--text2);
+  padding:4px 9px 4px 10px; border-radius:7px; border:1px solid var(--border);
+  transition:all .12s;
+}
+.tc-ym-pill:hover { background:var(--surface3); color:var(--text); }
+.tc-ym-pill.active { background:var(--glow-ki); color:var(--ki); border-color:rgba(210,153,34,.3); }
+.tcm-item {
+  padding:8px 4px; text-align:center; font-size:12px; font-weight:600;
+  border-radius:7px; background:var(--surface2); color:var(--text2);
+  cursor:pointer; transition:all .12s;
+}
+.tcm-item:hover { background:var(--surface3); color:var(--text); }
+.tcm-item.tcm-sel { background:var(--accent); color:#111; }
+
+/* ══════════════════════════════════════
+   ACCOUNT TABLE
+══════════════════════════════════════ */
+.tbox { background:var(--surface); border:1px solid var(--border); border-radius:var(--card-radius); overflow:hidden; margin-bottom:12px; box-shadow:var(--shadow); }
+.tbox-hdr { padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.tbox-title { font-size:12px; font-weight:700; color:var(--text); }
+.tbox-sub { font-size:12px; font-weight:700; color:var(--accent); font-family:'DM Mono',monospace; }
+table { width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed; }
+table col:nth-child(1){width:30%}table col:nth-child(2){width:25%}table col:nth-child(3){width:25%}table col:nth-child(4){width:20%}
+thead th {
+  padding:7px 10px; text-align:left; font-size:10px; font-weight:700;
+  color:var(--text3); letter-spacing:.3px; text-transform:uppercase;
+  border-bottom:1px solid var(--border); background:var(--bg2); white-space:nowrap;
+}
+thead th:not(:first-child) { text-align:right; }
+tbody td { padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:middle; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+tbody td:not(:first-child) { text-align:right; font-family:'DM Mono',monospace; font-size:12px; }
+tbody tr:hover td { background:var(--surface2); }
+tbody tr:last-child td { border-bottom:none; }
+.broker-sep td { background:var(--bg2)!important; padding:6px 10px!important; }
+.broker-sep td:first-child { font-size:11px; font-weight:700; }
+.total-row td { background:rgba(88,166,255,.06)!important; font-weight:700; font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); border-top:1px solid rgba(88,166,255,.15); }
+.nb { font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+.nb-ki{background:rgba(210,153,34,.12);color:var(--ki)}.nb-to{background:rgba(88,166,255,.12);color:var(--to)}.nb-ko{background:rgba(63,185,80,.12);color:var(--ko)}.nb-ye{background:rgba(188,140,255,.12);color:var(--ye)}
+.bar-wrap,.bar-fill { display:none!important; }
+
+/* ══════════════════════════════════════
+   DEPOSIT CARD
+══════════════════════════════════════ */
+.deposit-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--card-radius); padding:12px 16px; margin-bottom:10px;
+  box-shadow:var(--shadow);
+}
+.deposit-card-title { font-size:10px; font-weight:600; color:var(--text3); letter-spacing:.4px; text-transform:uppercase; margin-bottom:8px; }
+.deposit-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.deposit-total { font-family:'DM Mono',monospace; font-size:18px; font-weight:700; color:var(--text); }
+.deposit-sub { font-size:10px; color:var(--text3); margin-top:3px; }
+.deposit-hist-btn { font-size:11px; font-weight:600; padding:4px 10px; border-radius:7px; cursor:pointer; background:var(--surface2); border:1px solid var(--border); color:var(--text2); white-space:nowrap; font-family:inherit; transition:all .12s; }
+.deposit-hist-btn:hover { background:var(--surface3); color:var(--text); }
+.deposit-save-btn { width:100%; padding:11px; color:#fff; font-family:inherit; font-size:13px; font-weight:700; border:none; border-radius:8px; cursor:pointer; margin-top:8px; transition:all .15s; }
+.deposit-save-btn.in  { background:#3fb950; box-shadow:0 2px 8px rgba(63,185,80,.3); }
+.deposit-save-btn.out { background:#f85149; box-shadow:0 2px 8px rgba(248,81,73,.3); }
+.deposit-save-btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
+
+/* 예수금 달력 */
+.dep-cal-wrap { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; }
+.dep-cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+.dep-cal-nav button { background:none; border:none; color:var(--text2); font-size:17px; cursor:pointer; width:26px; height:26px; border-radius:5px; }
+.dep-cal-nav button:hover { background:var(--surface3); }
+.dep-cal-month { font-size:12px; font-weight:700; color:var(--text); }
+.dep-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+.dep-cal-grid .ch { font-size:8px; color:var(--text3); padding:2px 0; font-weight:700; }
+.dep-cal-grid .dd { font-size:10px; padding:5px 2px; border-radius:5px; cursor:pointer; color:var(--text2); }
+.dep-cal-grid .dd:hover { background:var(--surface3); }
+.dep-cal-grid .dd.dsel { background:var(--accent); color:#fff; font-weight:700; }
+.dep-cal-grid .dd.dtoday { border:1px solid var(--accent); color:var(--accent); }
+
+/* ══════════════════════════════════════
+   HISTORY
+══════════════════════════════════════ */
+.hist-list { display:flex; flex-direction:column; gap:10px; }
+.hist-entry { background:var(--surface); border:1px solid var(--border); border-radius:var(--card-radius); overflow:hidden; box-shadow:var(--shadow); }
+.hist-hdr { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--bg2); }
+.hist-date { font-family:'DM Mono',monospace; font-size:12px; font-weight:700; color:var(--text); }
+.hist-total { font-family:'DM Mono',monospace; font-size:13px; font-weight:700; color:var(--accent); }
+.hist-del { background:rgba(248,81,73,.1); border:1px solid rgba(248,81,73,.2); color:#f85149; font-size:10px; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer; font-family:inherit; transition:all .12s; }
+.hist-del:hover { background:rgba(248,81,73,.2); }
+.hist-grid { display:grid; grid-template-columns:repeat(5,1fr); }
+.hist-col { padding:10px 12px; border-right:1px solid var(--border); }
+.hist-col:last-child { border-right:none; }
+.hist-blbl { font-size:9px; font-weight:800; letter-spacing:.4px; margin-bottom:6px; }
+.hist-acc { margin-bottom:5px; }
+.hist-aname { font-size:9px; color:var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hist-aval { font-family:'DM Mono',monospace; font-size:10px; color:var(--text2); }
+.hist-hdr { gap:8px; }
+.empty { text-align:center; padding:50px 20px; color:var(--text3); font-size:13px; line-height:2.2; }
+
+/* ══════════════════════════════════════
+   SETTINGS / OVERLAY / LOADER
+══════════════════════════════════════ */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:400; display:none; align-items:center; justify-content:center; backdrop-filter:blur(8px); }
+.overlay.on { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border2); border-radius:16px; padding:24px; width:460px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.modal h2 { font-size:15px; font-weight:700; margin-bottom:5px; color:var(--text); }
+.modal p { font-size:11px; color:var(--text2); line-height:1.6; margin-bottom:14px; }
+.url-inp { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border2); font-size:11px; font-family:'DM Mono',monospace; background:var(--bg); color:var(--text); outline:none; margin-bottom:12px; }
+.url-inp:focus { border-color:var(--accent); }
+.mbtns { display:flex; gap:7px; }
+.mbtn { flex:1; padding:10px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .12s; }
+.mbtn.pri { background:var(--accent); color:#fff; }
+.mbtn.dan { background:rgba(248,81,73,.1); color:#f85149; border:1px solid rgba(248,81,73,.2); }
+.mbtn.sec { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+.merr { font-size:11px; color:var(--down); min-height:15px; text-align:center; margin-top:8px; }
+
+.loader { position:fixed; inset:0; background:rgba(13,17,23,.88); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:500; gap:12px; backdrop-filter:blur(4px); }
+.loader.on { display:flex; }
+.spin { width:32px; height:32px; border:2px solid var(--surface3); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.loader p { font-size:12px; color:var(--text2); }
+
+/* ══════════════════════════════════════
+   컬러 테마 버튼
+══════════════════════════════════════ */
+.ct-theme-btn {
+  background:var(--surface2); border:2px solid var(--border);
+  border-radius:10px; padding:9px 7px; cursor:pointer;
+  font-family:inherit; color:var(--text2); text-align:center;
+  transition:all .15s; display:flex; flex-direction:column; align-items:center;
+}
+.ct-theme-btn:hover { border-color:var(--accent); }
+.ct-theme-btn.active { border-color:var(--accent); background:rgba(88,166,255,.08); color:var(--text); }
+
+/* ── 수익 저장 버튼 ── */
+.profit-save-btn {
+  width:100%; padding:11px;
+  background:var(--surface3); color:var(--text);
+  font-family:inherit; font-size:13px; font-weight:700;
+  border:1px solid var(--border2); border-radius:8px; cursor:pointer;
+  margin-top:10px; transition:all .15s;
+}
+.profit-save-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* ══════════════════════════════════════
+   모바일 내비게이션
+══════════════════════════════════════ */
 .mob-nav {
-  display: none;
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
-  background: rgba(15,15,19,.96);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--border);
-  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:300;
+  background:rgba(13,17,23,.96);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:6px 0 max(6px, env(safe-area-inset-bottom));
 }
 .mob-nav-inner { display:flex; justify-content:space-around; }
 .mob-tab {
   display:flex; flex-direction:column; align-items:center; gap:3px;
-  padding: 6px 20px; cursor:pointer; border:none; background:transparent;
-  color: var(--text3); font-size:10px; font-family:'Pretendard','Noto Sans KR',sans-serif;
-  font-weight:600; transition:color .2s; -webkit-tap-highlight-color:transparent;
+  padding:5px 18px; cursor:pointer; border:none; background:transparent;
+  color:var(--text3); font-size:9px; font-family:inherit;
+  font-weight:600; transition:color .15s; -webkit-tap-highlight-color:transparent;
 }
-.mob-tab .mico { font-size:20px; line-height:1; }
-.mob-tab.on { color: var(--accent); }
-
-/* 모바일 전용 패널 */
+.mob-tab .mico { font-size:18px; line-height:1; }
+.mob-tab.on { color:var(--accent); }
 .mob-page { display:none; }
 
-/* ── 태블릿 (768px ~ 1024px) ── */
-@media (max-width: 1024px) and (min-width: 769px) {
-  .layout { grid-template-columns: 280px 1fr; }
-  .left-inner { padding: 14px 12px 28px; }
-  .right-inner { padding: 14px 18px 28px; }
-  .kpi-grid { grid-template-columns: 1fr 1fr; }
-  .kpi.wide { grid-column: span 2; }
-  .broker-pills { grid-template-columns: 1fr 1fr; }
-  .chart-row { grid-template-columns: 1fr; }
-  .hist-grid { grid-template-columns: repeat(3,1fr); }
-  .dash-cards { grid-template-columns: 1fr 1fr; }
-  .acc-input { width: 120px; }
+/* ══════════════════════════════════════
+   인쇄(PDF)
+══════════════════════════════════════ */
+@media print {
+  .topbar,.left,.rtabs,.month-row,.mob-nav,.overlay,.loader,.chart-type-btns,.acc-date-nav .nav-sm,.tbox-hdr .nav-sm,.pdf-btn,.sync-btn { display:none!important; }
+  html,body { background:#fff!important; color:#111!important; overflow:visible!important; height:auto!important; }
+  body { display:block!important; }
+  .layout { display:block!important; }
+  .right { display:block!important; max-height:none!important; overflow:visible!important; }
+  .right-inner { padding:0!important; }
+  .rpage { display:none!important; }
+  .rpage.on { display:block!important; }
+  #r-dashboard { display:block!important; }
+  .pdf-header { display:block!important; }
+  * { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+  .kpi,.bpill,.cbox,.tbox,.broker-pills { break-inside:avoid; }
+  .kpi { background:#f8f8fa!important; border:1px solid #dde!important; }
+  .cbox { background:#f8f8fa!important; border:1px solid #dde!important; }
+  .tbox { background:#f8f8fa!important; border:1px solid #dde!important; }
+  .kpi-lbl,.bpill-lbl { color:#666!important; }
+  .kpi-val,.bpill-val { color:#111!important; }
+  table { border-collapse:collapse!important; }
+  thead th { background:#1a1a2e!important; color:#fff!important; padding:7px 10px!important; }
+  tbody td { padding:7px 10px!important; border-bottom:1px solid #eee!important; color:#111!important; }
+  .total-row td { background:#1a1a2e!important; color:#88ccff!important; }
+  @page { margin:12mm; size:A4 portrait; }
+  .chart-canvas-outer { aspect-ratio:10/7!important; }
+  .chart-row { grid-template-columns:1fr 1fr!important; }
+  .kpi-grid { grid-template-columns:repeat(4,1fr)!important; }
+  .broker-pills { grid-template-columns:repeat(4,1fr)!important; }
 }
 
-/* ── 모바일 (≤768px) ── */
-@media (max-width: 768px) {
-  /* body: 스크롤 허용 */
-  body { overflow: auto; display: block; }
-
-  /* 탑바 — 노치/다이나믹아일랜드 safe-area 반영 */
-  .topbar {
-    height: auto;
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 10px;
-    min-height: 48px;
-  }
-  .brand h1 { font-size: 14px; }
-  .brand-icon { width: 28px; height: 28px; font-size: 14px; }
-  .topbar::after { display: none; }
-
-  /* 레이아웃 → 단일 컬럼, 각 패널 독립 페이지로 */
-  .layout { display: block; overflow: visible; }
-
-  /* 왼쪽 패널 = 입력 페이지 */
-  .left {
-    max-height: none; overflow-y: visible; border-right: none;
-    background: var(--bg);
-    display: none; /* JS로 제어 */
-    padding-bottom: 80px;
-  }
-  .left.mob-active { display: block; }
-  .left-inner { padding: 14px 14px 24px; }
-
-  /* 오른쪽 패널 = 대시보드/기록 페이지 */
-  .right {
-    max-height: none; overflow-y: visible;
-    display: none;
-    padding-bottom: 80px;
-  }
-  .right.mob-active { display: block; }
-  .right-inner { padding: 14px 14px 24px; }
-
-  /* 바텀 내비 표시 */
-  .mob-nav { display: block; }
-
-  /* 대시보드 내부 탭 숨김 (바텀 내비로 대체) */
-  .rtabs { display: none; }
-
-  /* KPI 2열 */
-  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .kpi.wide { grid-column: span 2; }
-  .kpi-val { font-size: 16px; }
-  .kpi-lbl { font-size: 9px; }
-  .kpi-sub { font-size: 10px; }
-  .kpi { padding: 12px 12px; }
-
-  /* 브로커 2열 */
-  .broker-pills { grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
-  .bpill { padding: 10px 10px; }
-  .bpill-val { font-size: 13px; }
-  .bpill-lbl { font-size: 9px; margin-bottom: 6px; }
-
-  /* 차트 1열 */
-  .chart-row { grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
-  .cbox { padding: 14px 12px; }
-  .cbox-hdr { margin-bottom: 10px; }
-
-  /* 계좌 테이블 */
-  .tbox { border-radius: 12px; }
-  .tbox-hdr { padding: 10px 14px 8px; }
-  table { font-size: 12px; }
-  thead th { padding: 7px 8px; font-size: 9px; }
-  tbody td { padding: 8px 6px; }
-  tbody td:not(:first-child) { font-size: 12px; white-space:nowrap; }
-  tbody td:first-child { font-size: 11px; }
-
-  /* 히스토리 */
-  .hist-grid { grid-template-columns: 1fr 1fr; }
-  .hist-col { padding: 10px 10px; }
-  .hist-hdr { padding: 10px 14px; }
-
-  /* 월 셀렉터 */
-  .month-row { margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
-  .month-lbl { font-size: 14px; }
-  .day-nav { margin-left: 0; }
-  .sync-btn { padding: 5px 10px; font-size: 11px; }
-
-  /* 달력 */
-  .cal-card { padding: 12px; margin-bottom: 12px; }
-  .cal-day { font-size: 11px; }
-  .cal-month { font-size: 12px; }
-
-  /* 입력 폼 */
-  .acc-row { padding: 7px 9px; }
-  .acc-name { font-size: 11px; }
-  .acc-input { width: 110px; font-size: 12px; padding: 5px 7px; }
-  .ye-input { width: 110px; font-size: 13px; }
-  .save-btn { padding: 12px; font-size: 13px; }
-
-  /* 모달 → 하단에서 올라오는 방식 */
-  .overlay { align-items: flex-end; justify-content: center; }
-  .modal {
-    width: 100%; border-radius: 20px 20px 0 0;
-    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
-    max-width: 480px;
-  }
-
-  /* 날짜 뷰어 조정 */
-  .day-lbl { font-size: 11px; min-width: 64px; }
+/* ══════════════════════════════════════
+   태블릿 (768~1024px)
+══════════════════════════════════════ */
+@media (max-width:1024px) and (min-width:769px) {
+  .layout { grid-template-columns:260px 1fr; }
+  .left-inner { padding:12px 10px 24px; }
+  .right-inner { padding:12px 16px 24px; }
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .kpi.wide { grid-column:span 2; }
+  .broker-pills { grid-template-columns:1fr 1fr; }
+  .chart-row { grid-template-columns:1fr; }
+  .hist-grid { grid-template-columns:repeat(3,1fr); }
+  .acc-input { width:110px; }
 }
 
-/* ── 소형 모바일 (≤390px) ── */
-
-/* ── 가로 모드 (landscape) — 달력 좌측 safe-area 반영 ── */
-@media (orientation: landscape) and (max-width: 900px) {
-  .topbar {
-    padding-left: max(20px, calc(env(safe-area-inset-left, 0px) + 14px));
-    padding-right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
-  }
-  .left-inner {
-    padding-left: max(20px, calc(env(safe-area-inset-left, 0px) + 14px));
-  }
-  .right-inner {
-    padding-right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
-  }
+/* ══════════════════════════════════════
+   모바일 (≤768px)
+══════════════════════════════════════ */
+@media (max-width:768px) {
+  body { overflow:auto; display:block; }
+  .topbar { height:auto; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px; min-height:44px; }
+  .brand h1 { font-size:13px; }
+  .layout { display:block; overflow:visible; }
+  .left { max-height:none; overflow-y:visible; border-right:none; background:var(--bg); display:none; padding-bottom:80px; }
+  .left.mob-active { display:block; }
+  .right { max-height:none; overflow-y:visible; background:var(--bg); display:none; padding-bottom:80px; }
+  .right.mob-active { display:block; }
+  .mob-nav { display:block; }
+  .rtabs { display:none; }
+  .pc-theme-btn { display:none; }
+  .right-inner { padding:10px 12px 24px; }
+  .kpi-grid { grid-template-columns:1fr 1fr; gap:7px; margin-bottom:8px; }
+  .kpi { padding:10px 12px; }
+  .kpi.wide { grid-column:span 2; }
+  .kpi-val { font-size:16px; }
+  .kpi-sub { font-size:11px; }
+  .broker-pills { grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+  .bpill { padding:10px 10px; }
+  .bpill-val { font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bpill-delta { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bpill-lbl { font-size:10px; margin-bottom:5px; }
+  .chart-row { grid-template-columns:1fr; gap:8px; margin-bottom:8px; }
+  .cbox { padding:12px 12px; }
+  .tbox { border-radius:10px; overflow-x:hidden; }
+  .tbox-hdr { padding:9px 10px 8px; }
+  table { font-size:10px; table-layout:fixed; width:100%; }
+  table col:nth-child(1){width:30%}table col:nth-child(2){width:25%}table col:nth-child(3){width:25%}table col:nth-child(4){width:20%}
+  thead th { padding:6px 6px; font-size:9px; letter-spacing:0; }
+  tbody td { padding:7px 6px; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  tbody td:not(:first-child) { font-size:10px; }
+  .broker-sep td:first-child { font-size:10px; }
+  .total-row td { font-size:10px; }
+  .nb { font-size:9px; padding:1px 5px; }
+  .month-row { margin-bottom:10px; flex-wrap:nowrap; gap:4px; overflow:hidden; }
+  .month-lbl { font-size:12px; }
+  .month-row-right { margin-left:auto; }
+  .sync-btn { padding:4px 8px; font-size:10px; }
+  .hist-grid { grid-template-columns:repeat(2,1fr); }
+  .hist-hdr { padding:10px 12px; }
+  .deposit-card { padding:10px 12px; margin-bottom:8px; }
+  .broker-pills { grid-template-columns:1fr 1fr; }
 }
-@media (max-width: 390px) {
-  .kpi-val { font-size: 14px; }
-  .broker-pills { grid-template-columns: 1fr 1fr; }
-  .bpill-val { font-size: 12px; }
-  .acc-input { width: 100px; }
-  .month-lbl { font-size: 13px; }
-  .hist-grid { grid-template-columns: 1fr; }
+
+/* ══════════════════════════════════════
+   가로 모드 (landscape) — 스마트폰
+══════════════════════════════════════ */
+@media (orientation:landscape) and (max-width:1024px) {
+  .layout { grid-template-columns:1fr!important; }
+  .left,.left.mob-active { display:none!important; }
+  .right,.right.mob-active,.right:not(.mob-active) { display:block!important; width:100%!important; min-width:0!important; max-width:100%!important; }
+  .right-inner { padding:6px max(12px,env(safe-area-inset-right,12px)) 6px max(12px,env(safe-area-inset-left,12px))!important; }
+  .chart-row { grid-template-columns:1fr 1fr!important; gap:8px; margin-bottom:8px; }
+  .chart-canvas-outer { aspect-ratio:auto!important; height:34vh!important; min-height:110px!important; max-height:190px!important; }
+  .kpi-grid { gap:5px; margin-bottom:6px; }
+  .kpi { padding:8px 10px; }
+  .kpi-val { font-size:14px; }
+  .kpi-sub { font-size:10px; }
+  .mob-tabbar { display:none!important; }
+  .rtabs { display:flex!important; }
+  .topbar { padding:4px 12px!important; }
+  .month-row { margin-bottom:6px; }
+  .deposit-card { padding:7px 10px; margin-bottom:6px; }
+  .broker-pills { gap:5px; margin-bottom:6px; }
+  .bpill { padding:7px 9px; }
+  .bpill-val { font-size:14px; }
 }
-
-/* ── 금액 가리기 버튼 ── */
-/* .hide-amt-btn removed */ background:var(--surface2); border:1px solid var(--border); color:var(--text2); font-size:12px; font-weight:600; padding:6px 12px; border-radius:8px; cursor:pointer; font-family:inherit; transition:all .15s; white-space:nowrap; }
-/* removed */ background:var(--surface3); color:var(--text); }
-/* removed */ background:rgba(248,113,113,.15); border-color:rgba(248,113,113,.3); color:#f87171; }
-/* ── 미니 수익 달력 ── */
-.profit-cal-wrap { background:var(--surface); border:1.5px solid rgba(96,165,250,.3); border-radius:12px; padding:10px; margin-bottom:8px; }
-.profit-cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-.profit-cal-nav button { background:var(--surface2); border:1px solid var(--border); color:var(--text2); width:24px; height:24px; border-radius:6px; font-size:13px; cursor:pointer; }
-.profit-cal-month { font-family:"DM Mono",monospace; font-size:12px; font-weight:700; color:var(--accent2); }
-.profit-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; }
-.pcal-dow { font-size:9px; font-weight:700; color:var(--text3); text-align:center; padding:2px 0; }
-.pcal-day { font-size:11px; text-align:center; padding:4px 2px; border-radius:5px; cursor:pointer; color:var(--text2); position:relative; }
-.pcal-day:hover { background:var(--surface3); }
-.pcal-day.has-profit { color:#f87171; font-weight:700; }
-.pcal-day.has-profit::after { content:''; position:absolute; bottom:1px; left:50%; transform:translateX(-50%); width:3px; height:3px; border-radius:50%; background:#f87171; }
-.pcal-day.pselected { background:var(--accent2); color:#0a0e1a; font-weight:700; }
-.pcal-day.ptoday { outline:1px solid var(--accent2); }
-.pcal-day.other { color:var(--text3); }
-/* ── has-profit 상단 달력 점 ── */
-.cal-day.has-profit { position:relative; }
-.cal-day.has-profit::before { content:''; position:absolute; bottom:2px; left:calc(50% + 4px); transform:translateX(-50%); width:3px; height:3px; border-radius:50%; background:#f87171; z-index:2; }
-/* ── 일간 수익 저장 버튼 ── */
-.profit-save-btn { width:100%; padding:13px; background:linear-gradient(135deg,#5b8fd4,#3a6abf); color:#fff; font-family:inherit; font-size:14px; font-weight:800; border:none; border-radius:12px; cursor:pointer; margin-top:8px; letter-spacing:-.2px; box-shadow:0 4px 20px rgba(91,143,212,.3); transition:all .2s; }
-.profit-save-btn:hover { transform:translateY(-1px); box-shadow:0 6px 26px rgba(91,143,212,.4); }
-
-/* ── 일괄 입력 ── */
-.bulk-wrap { background:var(--surface); border:1.5px solid var(--accent2); border-radius:12px; padding:12px 13px; margin-bottom:10px; }
-.bulk-tabs { display:flex; gap:3px; margin-bottom:10px; background:var(--surface2); border-radius:8px; padding:3px; }
-.bulk-tab { flex:1; padding:6px 4px; font-size:11px; font-weight:700; cursor:pointer; border:none; background:transparent; border-radius:6px; transition:all .15s; font-family:inherit; }
-.bulk-tab.ki { color:var(--ki); } .bulk-tab.to { color:var(--to); } .bulk-tab.ko { color:var(--ko); }
-.bulk-tab.on { background:var(--surface3); box-shadow:0 1px 4px rgba(0,0,0,.3); }
-.bulk-panel { display:none; } .bulk-panel.on { display:block; }
-.bulk-broker-label { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
-.bulk-broker-label.ki { color:var(--ki); } .bulk-broker-label.to { color:var(--to); } .bulk-broker-label.ko { color:var(--ko); }
-.bulk-textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:12px; font-family:"DM Mono",monospace; padding:9px 11px; resize:vertical; outline:none; line-height:1.7; box-sizing:border-box; }
-.bulk-textarea:focus { border-color:var(--accent2); }
-.bulk-textarea::placeholder { color:var(--text3); font-family:inherit; font-size:11px; }
-.bulk-apply-btn { width:100%; margin-top:8px; padding:10px; background:var(--accent2); border:none; color:#0a0e1a; font-size:13px; font-weight:700; border-radius:8px; cursor:pointer; font-family:inherit; transition:opacity .15s; }
-.bulk-apply-btn:hover { opacity:.85; }
-.bulk-result { margin-top:7px; font-size:11px; line-height:1.8; }
-.bulk-ok { color:var(--ko); } .bulk-skip { color:var(--text3); } .bulk-err { color:var(--down); }
-
-/* ── 라이트 모드 ── */
-body.light-mode {
-  --bg: #28395a;
-  --bg2: #304468;
-  --surface: #3d5278;
-  --surface2: #445d88;
-  --surface3: #4c6892;
-  --border: rgba(160,200,255,.25);
-  --border2: rgba(180,220,255,.40);
-  --text: #f0f5ff;
-  --text2: #c0d0ee;
-  --text3: #8aaccc;
-  --accent: #eecc98;
-  --accent2: #b0d8ff;
-  --up: #ffaaaa;
-  --down: #90d0ff;
-  --ki: #ffd060;
-  --to: #90d0ff;
-  --ko: #70f0b8;
-  --ye: #e0b0ff;
-  --loan: #ffaaaa;
-  --extra: #70f0b8;
+/* ── 일간 수익 달력 ── */
+.profit-cal-wrap {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:10px; padding:10px; margin-bottom:8px;
 }
-body.light-mode .topbar {
-  background: rgba(30,45,80,.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+.profit-cal-nav {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;
 }
-body.light-mode .brand h1 { color: #f0f5ff; }
-body.light-mode .mob-nav { background: rgba(32,48,85,.88); }
-body.light-mode .kpi,
-body.light-mode .cbox,
-body.light-mode .tbox,
-body.light-mode .bpill,
-body.light-mode .cal-card,
-body.light-mode .hist-entry {
-  background: rgba(70,100,150,.32);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.profit-cal-nav button {
+  background:var(--surface3); border:1px solid var(--border);
+  color:var(--text2); width:26px; height:26px; border-radius:6px;
+  font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .12s;
 }
-/* ── PC 테마 버튼 ── */
-.pc-theme-btn {
-  background: var(--surface2); border: 1px solid var(--border2);
-  color: var(--text2); font-size: 12px; font-weight: 600;
-  padding: 5px 12px; border-radius: 16px; cursor: pointer;
-  font-family: inherit; transition: all .2s; white-space: nowrap;
+.profit-cal-nav button:hover { background:var(--surface); color:var(--text); }
+.profit-cal-month { font-size:12px; font-weight:700; color:var(--text); }
+.profit-cal-grid {
+  display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center;
 }
-.pc-theme-btn:hover { background: var(--surface3); color: var(--text); }
-
-
-.all-days-btn { background:var(--surface2) !important; border:1px solid var(--border) !important; color:var(--text2) !important; margin-left:2px; }
-.all-days-btn.on { background:var(--accent2) !important; color:#0a0e1a !important; border-color:var(--accent2) !important; }
-
-.period-btn { font-size:10px; font-weight:700; background:var(--surface2); color:var(--accent2); padding:3px 9px; border-radius:6px; border:1px solid var(--border2); cursor:pointer; font-family:'DM Mono',monospace; transition:all .15s; width:auto; height:auto; display:inline-block; white-space:nowrap; }
-.period-btn:hover { background:var(--surface3); }
-.month-picker { display:none; position:absolute; top:26px; left:0; z-index:60; background:var(--surface); border:1px solid var(--border2); border-radius:12px; padding:10px; box-shadow:0 8px 28px rgba(0,0,0,.4); min-width:200px; }
-.month-picker.on { display:block; }
-.mp-year-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-.mp-year-row button { background:var(--surface2); border:1px solid var(--border); color:var(--text2); width:24px; height:24px; border-radius:6px; cursor:pointer; font-size:14px; }
-.mp-year-row button:hover { background:var(--surface3); color:var(--text); }
-#mpYearLbl { font-family:'DM Mono',monospace; font-weight:700; font-size:13px; color:var(--text); }
-.mp-month-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
-.mp-month-cell { padding:7px 0; text-align:center; font-size:12px; font-family:'DM Mono',monospace; border-radius:7px; cursor:pointer; background:var(--surface2); color:var(--text2); transition:all .15s; }
-.mp-month-cell:hover { background:var(--surface3); color:var(--text); }
-.mp-month-cell.mp-sel { background:var(--accent2); color:#0a0e1a; font-weight:700; }
+.pcal-dow { font-size:9px; color:var(--text3); padding:2px 0; font-weight:700; }
+.pcal-day {
+  font-size:11px; padding:5px 2px; border-radius:5px;
+  cursor:pointer; color:var(--text2); text-align:center; transition:all .1s;
+}
+.pcal-day:hover { background:var(--surface3); color:var(--text); }
+.pcal-day.other { color:var(--text3); opacity:.4; pointer-events:none; }
+.pcal-day.has-profit {
+  background:rgba(63,185,80,.12); color:var(--up); font-weight:700;
+}
+.pcal-day.pselected {
+  background:var(--accent) !important; color:#fff !important; font-weight:700;
+  box-shadow:0 2px 6px rgba(88,166,255,.35);
+}
+.pcal-day.ptoday { outline:1.5px solid var(--accent); outline-offset:-1.5px; }
 </style>
 </head>
 <body>
@@ -607,8 +780,8 @@ body.light-mode .hist-entry {
 <!-- Topbar -->
 <div class="topbar">
   <div class="brand">
-    <div class="brand-icon">📈</div>
-    <h1>주식일지 <span style="font-size:10px;background:rgba(126,179,245,.2);color:var(--accent2);padding:2px 8px;border-radius:10px;font-weight:600;vertical-align:middle;margin-left:4px">WEB</span></h1>
+    <h1>주식일지</h1>
+    <button class="sync-btn" onclick="pullFromSheets()" style="margin-left:10px;flex-shrink:0">↻ 동기화</button>
   </div>
   <div class="topbar-right">
     <button class="pc-theme-btn" id="pcThemeBtn" onclick="toggleTheme()">🌙 다크</button>
@@ -631,7 +804,45 @@ body.light-mode .hist-entry {
       <button class="mbtn sec" onclick="closeSettings()">닫기</button>
     </div>
     <div class="merr" id="merr"></div>
+    <div id="migrateRow" style="display:none;margin-top:14px;padding:12px;border-radius:10px;background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.25)">
+      <div style="font-size:12px;font-weight:700;color:var(--ki);margin-bottom:4px">⚠️ 이전 형식 데이터 발견</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:8px">
+        '거래3'·'20% 3' 항목 추가 전 형식으로 저장된 기록이 <span id="migrateCount">0</span>건 있습니다.
+        화면에는 이미 올바르게 표시되지만, Google Sheets 원본은 아직 예전 형식입니다.
+        아래 버튼을 누르면 새 형식으로 Sheets에 다시 저장합니다.
+      </div>
+      <button class="mbtn pri" style="width:100%" onclick="migrateAndResave()">🔄 새 형식으로 Sheets에 재저장</button>
+    </div>
     <div style="height:1px;background:var(--border);margin:18px 0"></div>
+    <!-- 컬러 테마 -->
+    <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">컬러 테마</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
+      <button class="ct-theme-btn" id="ctb-default" onclick="applyColorTheme('default')" style="--thc1:#1a1830;--thc2:#c8a06a">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#1a1830"></div><div style="width:12px;height:12px;border-radius:3px;background:#c8a06a"></div><div style="width:12px;height:12px;border-radius:3px;background:#f87171"></div></div>
+        <div style="font-size:11px;font-weight:700">기본 다크</div>
+      </button>
+      <button class="ct-theme-btn" id="ctb-navy" onclick="applyColorTheme('navy')" style="--thc1:#0b0f1e;--thc2:#f0c060">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#0b0f1e"></div><div style="width:12px;height:12px;border-radius:3px;background:#f0c060"></div><div style="width:12px;height:12px;border-radius:3px;background:#5b9bf8"></div></div>
+        <div style="font-size:11px;font-weight:700">미드나잇 네이비</div>
+      </button>
+      <button class="ct-theme-btn" id="ctb-forest" onclick="applyColorTheme('forest')" style="--thc1:#091510;--thc2:#34d399">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#091510"></div><div style="width:12px;height:12px;border-radius:3px;background:#34d399"></div><div style="width:12px;height:12px;border-radius:3px;background:#f0a040"></div></div>
+        <div style="font-size:11px;font-weight:700">포레스트 그린</div>
+      </button>
+      <button class="ct-theme-btn" id="ctb-crimson" onclick="applyColorTheme('crimson')" style="--thc1:#110808;--thc2:#f59e0b">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#261414"></div><div style="width:12px;height:12px;border-radius:3px;background:#f59e0b"></div><div style="width:12px;height:12px;border-radius:3px;background:#ef4444"></div></div>
+        <div style="font-size:11px;font-weight:700">크림슨 다크</div>
+      </button>
+      <button class="ct-theme-btn" id="ctb-arctic" onclick="applyColorTheme('arctic')" style="--thc1:#080e14;--thc2:#38bdf8">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#12202e"></div><div style="width:12px;height:12px;border-radius:3px;background:#38bdf8"></div><div style="width:12px;height:12px;border-radius:3px;background:#a78bfa"></div></div>
+        <div style="font-size:11px;font-weight:700">아틱 프로스트</div>
+      </button>
+      <button class="ct-theme-btn" id="ctb-sunset" onclick="applyColorTheme('sunset')" style="--thc1:#0d0814;--thc2:#c084fc">
+        <div style="display:flex;gap:3px;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:3px;background:#1c1230"></div><div style="width:12px;height:12px;border-radius:3px;background:#c084fc"></div><div style="width:12px;height:12px;border-radius:3px;background:#f472b6"></div></div>
+        <div style="font-size:11px;font-weight:700">선셋 퍼플</div>
+      </button>
+    </div>
+    <div style="height:1px;background:var(--border);margin:14px 0"></div>
     <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">화면 모드</div>
     <div style="display:flex;gap:8px;margin-bottom:14px">
       <button id="btnDark"  onclick="setTheme('dark')"  style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s">🌙 다크 모드</button>
@@ -664,7 +875,7 @@ body.light-mode .hist-entry {
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend">
         <div class="cal-li"><div class="cal-dot" style="background:var(--ko)"></div>기록 있음</div>
-        <div class="cal-li"><div class="cal-dot" style="background:#f87171"></div>일간 수익 실현</div>
+        <div class="cal-li"><div class="cal-dot" style="background:#E52D2D"></div>일간 수익 실현</div>
         <div class="cal-li"><div class="cal-dot" style="background:var(--accent)"></div>선택</div>
       </div>
       <div class="cal-sel-bar">
@@ -675,29 +886,6 @@ body.light-mode .hist-entry {
 
     <!-- 입력 -->
     <div class="sec-hdr">계좌별 평가금액 (원)</div>
-
-    <!-- 일괄 붙여넣기 -->
-    <div class="bulk-wrap">
-      <div class="bulk-tabs">
-        <button class="bulk-tab ki on" onclick="switchBulkTab('ki',this)">🟠 키움</button>
-        <button class="bulk-tab to" onclick="switchBulkTab('to',this)">🔵 토스</button>
-        <button class="bulk-tab ko" onclick="switchBulkTab('ko',this)">🟢 한국투자</button>
-      </div>
-      <div class="bulk-panel on" id="bp-ki">
-        <div class="bulk-broker-label ki">키움증권 — 계좌명 : 금액</div>
-        <textarea class="bulk-textarea" id="bulk-ki" rows="6" placeholder="거래 1 : 12,345,678&#10;거래 2 : 8,900,000&#10;20% 1 : 45,000,000&#10;공짜 1 : 3,200,000"></textarea>
-      </div>
-      <div class="bulk-panel" id="bp-to">
-        <div class="bulk-broker-label to">토스증권 — 계좌명 : 금액</div>
-        <textarea class="bulk-textarea" id="bulk-to" rows="3" placeholder="토스 : 15,000,000"></textarea>
-      </div>
-      <div class="bulk-panel" id="bp-ko">
-        <div class="bulk-broker-label ko">한국투자증권 — 계좌명 : 금액</div>
-        <textarea class="bulk-textarea" id="bulk-ko" rows="4" placeholder="거래 : 20,000,000&#10;20% : 10,000,000&#10;공짜 : 5,000,000"></textarea>
-      </div>
-      <button class="bulk-apply-btn" onclick="applyBulk()">⚡ 전체 자동 반영</button>
-      <div class="bulk-result" id="bulkResult"></div>
-    </div>
 
     <div id="sgrid"></div>
 
@@ -713,7 +901,7 @@ body.light-mode .hist-entry {
 
     <!-- 일간 수익 실현 금액 -->
     <div class="broker-hdr" style="margin-top:14px">
-      <span class="broker-badge" style="background:rgba(96,165,250,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.3)">일간 수익 실현 금액</span>
+      <span class="broker-badge" style="background:rgba(91,155,248,.12);color:#2D61E5;border:1px solid rgba(91,155,248,.3)">일간 수익 실현 금액</span>
       <div class="broker-line"></div>
     </div>
     <!-- 미니 수익 달력 -->
@@ -730,11 +918,45 @@ body.light-mode .hist-entry {
       </div>
     </div>
     <div class="acc-row" style="margin-bottom:5px">
-      <span class="acc-name" style="color:var(--accent2)">수익 금액</span>
-      <input class="acc-input" type="text" inputmode="numeric" placeholder="0" id="profitInput" oninput="onNum(this)" style="border-color:rgba(96,165,250,.3)">
+      <span class="acc-name" style="color:var(--accent2);display:flex;align-items:center;gap:6px">
+        수익 금액
+        <button onclick="clearDailyProfit()" title="이 날짜의 수익을 0으로 초기화" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(229,45,45,.18);border:1px solid rgba(229,45,45,.4);color:#E52D2D;font-size:11px;font-weight:900;cursor:pointer;line-height:1;padding:0;flex-shrink:0;transition:all .15s" onmouseover="this.style.background='rgba(229,45,45,.35)'" onmouseout="this.style.background='rgba(229,45,45,.18)'">✕</button>
+      </span>
+      <input class="acc-input" type="text" inputmode="text" placeholder="0 또는 -금액" id="profitInput" oninput="onNumSigned(this)" style="border-color:rgba(91,155,248,.3)">
     </div>
     <button class="profit-save-btn" onclick="saveDailyProfit()">💰 일간 수익 저장</button>
     <div class="save-msg" id="profitMsg"></div>
+
+    <!-- 추가 예수금 투입 (기본 접힘) -->
+    <div class="broker-hdr" style="margin-top:18px;cursor:pointer" onclick="toggleDepInput()">
+      <span class="broker-badge" style="background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.3)">추가 예수금 투입</span>
+      <div class="broker-line"></div>
+      <span id="depInputArrow" style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:6px">▸ 펼치기</span>
+    </div>
+    <div id="depInputBody" style="display:none">
+      <!-- 예수금 달력 -->
+      <div class="dep-cal-wrap">
+        <div class="dep-cal-nav">
+          <button onclick="depCalMove(-1)">&#8249;</button>
+          <div class="dep-cal-month" id="depCalMonth"></div>
+          <button onclick="depCalMove(1)">&#8250;</button>
+        </div>
+        <div class="dep-cal-grid" id="depCalGrid"></div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:11px;color:var(--text3)">선택</span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:#22c55e" id="depDateLbl">날짜를 선택하세요</span>
+        </div>
+      </div>
+      <div class="acc-row" style="margin-bottom:5px">
+        <span class="acc-name" style="color:#22c55e">금액</span>
+        <input class="acc-input" type="text" inputmode="numeric" placeholder="0" id="depInput" oninput="onNum(this)" style="border-color:rgba(34,197,94,.3)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="deposit-save-btn in" onclick="saveDeposit('in')">📥 입금</button>
+        <button class="deposit-save-btn out" onclick="saveDeposit('out')">📤 출금</button>
+      </div>
+      <div class="save-msg" id="depMsg"></div>
+    </div>
 
   </div></div>
 
@@ -760,58 +982,69 @@ body.light-mode .hist-entry {
         <div class="month-lbl" id="mlbl"></div>
         <button class="nav" onclick="chMon(1)">&#8250;</button>
 
-        <!-- 날짜 뷰어 -->
-        <div class="day-nav" id="dayNav">
+        <!-- 날짜 뷰어 — 월 버튼 바로 오른쪽 -->
+        <div class="day-nav" id="dayNav" style="margin-left:6px">
           <button class="nav" onclick="chDay(-1)" id="dayPrev">&#8249;</button>
-          <div class="day-lbl" id="dayLbl">날짜 선택</div>
+          <div class="day-lbl" id="dayLbl" style="font-weight:800">날짜 선택</div>
           <button class="nav" onclick="chDay(1)" id="dayNext">&#8250;</button>
         </div>
 
         <div class="month-row-right">
-          <button class="sync-btn" onclick="pullFromSheets()">↻ 동기화</button>
-          <button class="pdf-btn" onclick="exportPDF()">
-            <span>⬇</span> PDF 저장
-          </button>
+          <button class="hide-amt-btn" id="hideAmtBtn" onclick="toggleHideAmount()" title="금액 감추기" style="padding:5px 8px;font-size:16px;line-height:1">👁</button>
         </div>
       </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
+      <!-- 추가 예수금 카드 (기본 접힘) -->
+      <div class="deposit-card" id="depositCard">
+        <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleDepositCard()">
+          <div class="deposit-card-title" style="margin-bottom:0">추가 예수금 투입 현황</div>
+          <span id="depCardArrow" style="font-size:12px;color:var(--text3);transition:transform .2s">▸ 내역 보기</span>
+        </div>
+        <div id="depCardBody" style="display:none;margin-top:12px">
+          <div class="deposit-row">
+            <div>
+              <div class="deposit-total" id="depTotalDisp">₩0</div>
+              <div class="deposit-sub" id="depSubDisp">입금 0건 / 출금 0건</div>
+            </div>
+            <button class="deposit-hist-btn" onclick="event.stopPropagation();showDepositPopup()">📋 상세 내역</button>
+          </div>
+        </div>
+      </div>
       <div class="broker-pills" id="brokerPills"></div>
 
       <div class="chart-row">
         <!-- 총 자산 추이 -->
         <div class="cbox">
           <div class="cbox-hdr">
-            <div class="cbox-title">총 자산 추이
-              <button class="period-btn" id="cperiod1" onclick="toggleMonthPicker(event)"></button>
-              <div class="month-picker" id="monthPicker">
-                <div class="mp-year-row">
-                  <button onclick="mpYear(-1)">&#8249;</button>
-                  <span id="mpYearLbl"></span>
-                  <button onclick="mpYear(1)">&#8250;</button>
-                </div>
-                <div class="mp-month-grid" id="mpMonthGrid"></div>
+            <div class="cbox-title">총 자산 추이 <span class="period" id="cperiod1"></span></div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto">
+              <span class="tc-ym-pill" id="totalChartYmPill" onclick="showTotalChartMonthPicker()"></span>
+              <div class="chart-type-btns">
+                <button class="ct-btn on" id="totalRangeMonth" onclick="setTotalRange('month',this)">이번 달</button>
+                <button class="ct-btn" id="totalRangeAll" onclick="setTotalRange('all',this)">전체 기록</button>
+                <button class="ct-btn on" onclick="setChartType('total','line',this)">선 도표</button>
+                <button class="ct-btn" onclick="setChartType('total','bar',this)">막대</button>
+                <button class="ct-btn all-days-btn" id="allDaysBtn1" onclick="toggleAllDays()">전체 일자</button>
               </div>
             </div>
-            <div class="chart-type-btns">
-              <button class="ct-btn on" onclick="setChartType('total','line',this)">선 도표</button>
-              <button class="ct-btn" onclick="setChartType('total','bar',this)">막대</button>
-              <button class="ct-btn all-days-btn" id="allDaysBtn1" onclick="toggleAllDays()">전체 일자</button>
-            </div>
           </div>
-          <canvas id="cvTotal" height="130"></canvas>
+          <div class="chart-canvas-outer"><canvas id="cvTotal"></canvas></div>
         </div>
         <!-- 일별 증감 -->
-        <div class="cbox">
-          <div class="cbox-hdr">
-            <div class="cbox-title">일별 증감 <span class="period" id="cperiod2"></span></div>
-            <div class="chart-type-btns">
-              <button class="ct-btn on" onclick="setChartType('delta','bar',this)">막대</button>
-              <button class="ct-btn" onclick="setChartType('delta','line',this)">선 도표</button>
-              <button class="ct-btn all-days-btn" id="allDaysBtn2" onclick="toggleAllDays()">전체 일자</button>
+        <div class="cbox" style="position:relative">
+          <div class="cbox-hdr" style="position:relative">
+            <div class="cbox-title">월간 실현 수익 추이 <span class="period" id="cperiod2"></span></div>
+            <div id="deltaBarInfo" style="display:none;text-align:right;line-height:1.3">
+              <div id="deltaBarDate" style="font-size:10px;color:var(--text3)"></div>
+              <div id="deltaBarAmt" style="font-family:'DM Mono',monospace;font-size:14px;font-weight:800"></div>
             </div>
           </div>
-          <canvas id="cvDelta" height="130"></canvas>
+          <div class="chart-canvas-outer" style="position:relative">
+            <canvas id="cvDelta"></canvas>
+            <!-- 터치 툴팁 (레거시 — 비활성) -->
+            <div id="deltaTooltip" style="display:none"></div>
+          </div>
           <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap" id="dleg"></div>
         </div>
       </div>
@@ -826,7 +1059,7 @@ body.light-mode .hist-entry {
             <button class="nav-sm" onclick="chDay(1)">&#8250;</button>
           </div>
         </div>
-        <table><thead><tr>
+        <table><colgroup><col><col><col><col></colgroup><thead><tr>
           <th>계좌</th><th>평가금액</th><th>전일 대비</th><th>비중</th>
         </tr></thead><tbody id="accTbody"></tbody></table>
       </div>
@@ -843,10 +1076,10 @@ body.light-mode .hist-entry {
 <!-- 모바일 바텀 내비게이션 -->
 <div class="mob-nav" id="mobNav">
   <div class="mob-nav-inner">
-    <button class="mob-tab on" id="mt-input" onclick="mobGo('input')">
+    <button class="mob-tab" id="mt-input" onclick="mobGo('input')">
       <span class="mico">✏️</span>입력
     </button>
-    <button class="mob-tab" id="mt-dashboard" onclick="mobGo('dashboard')">
+    <button class="mob-tab on" id="mt-dashboard" onclick="mobGo('dashboard')">
       <span class="mico">📊</span>대시보드
     </button>
     <button class="mob-tab" id="mt-history" onclick="mobGo('history')">
@@ -916,7 +1149,7 @@ window.addEventListener('resize', function(){
 });
 var N=16;
 var DNAMES=['거래 1','거래 2','거래 3','20% 1','20% 2','20% 3','문자/단타','공짜 1','공짜 2','공짜 3','공짜 4','공짜 5','토스','거래','20%','공짜'];
-var COLORS=['#f59e0b','#fbbf24','#f0b429','#fcd34d','#fde68a','#f5c451','#fed7aa','#fdba74','#fb923c','#f97316','#fb8c1a','#fca040','#60a5fa','#34d399','#6ee7b7','#a7f3d0'];
+var COLORS=['#f59e0b','#fbbf24','#fcd34d','#fde68a','#fed7aa','#fdba74','#fb923c','#f97316','#fb8c1a','#fca040','#fcb900','#fda93a','#5B9BF8','#34d399','#6ee7b7','#a7f3d0'];
 var BROKERS=[
   {name:'키움증권',cls:'ki',nb:'nb-ki',hcls:'hbki',indices:[0,1,2,3,4,5,6,7,8,9,10,11]},
   {name:'토스증권',cls:'to',nb:'nb-to',hcls:'hbto',indices:[12]},
@@ -924,11 +1157,157 @@ var BROKERS=[
 ];
 
 /* ═══════════════════════════════════
+   구(N=14) → 신(N=16) 데이터 마이그레이션
+   2026-08 '거래3'(idx2), '20% 3'(idx5) 신규 추가로
+   그 뒤 항목들이 밀리면서 발생한 구조 변경 대응.
+   구 인덱스 i의 값이 신 인덱스 OLD14_TO_NEW16[i]로 이동.
+   신규 두 자리(2,5)는 구 데이터에 없으므로 매핑 대상에서 제외.
+═══════════════════════════════════ */
+var OLD14_TO_NEW16=[0,1,3,4,6,7,8,9,10,11,12,13,14,15];
+function isOldFormatValues(values){
+  /* 정확히 14칸이면 구 형식으로 간주. 16칸이면 이미 신 형식. 그 외 길이는 판단 불가 → 그대로 둠 */
+  return Array.isArray(values)&&values.length===14;
+}
+function migrateArrayOldToNew(arr, fillVal){
+  /* arr: 길이 14의 values 또는 names 배열. 신 길이 16으로 재배치. */
+  var out=new Array(N).fill(fillVal);
+  for(var oi=0;oi<OLD14_TO_NEW16.length;oi++){
+    var ni=OLD14_TO_NEW16[oi];
+    out[ni]=(oi<arr.length)?arr[oi]:fillVal;
+  }
+  return out;
+}
+function migrateEntryOldToNew(entry){
+  /* entry = {values, names, yesueum, ...} 형태의 날짜별 기록 하나 */
+  if(!entry||!isOldFormatValues(entry.values)) return entry;
+  var migrated={};
+  for(var k in entry) if(entry.hasOwnProperty(k)) migrated[k]=entry[k];
+  migrated.values=migrateArrayOldToNew(entry.values, '');
+  if(Array.isArray(entry.names)&&entry.names.length===14){
+    migrated.names=migrateArrayOldToNew(entry.names, '');
+    /* 신규 두 자리는 빈 이름 대신 현재 항목명을 채워 화면에 정상 표시 */
+    if(!migrated.names[2]) migrated.names[2]=DNAMES[2];
+    if(!migrated.names[5]) migrated.names[5]=DNAMES[5];
+  }
+  /* 시트 원본은 아직 구형식이므로, 재저장(migrateAndResave) 대상임을 표시 */
+  migrated.__migratedFromOld=true;
+  return migrated;
+}
+
+/* ═══════════════════════════════════
    상태
 ═══════════════════════════════════ */
 var MEM = { scriptUrl:'', stockData:{}, stockNames:DNAMES.slice() };
 var selectedDate='', calYear=0, calMonth=0, dashYear=0, dashMonth=0;
 var chartTypes = { total:'line', delta:'bar' };
+var totalRange = 'month'; /* 'month' | 'all' */
+var totalChartYear = null, totalChartMonth = null; /* null=대시보드 현재월 따라감. 값이 있으면 총 자산 추이 차트만 해당 월로 고정 */
+
+function setTotalRange(range, btn){
+  totalRange = range;
+  var bm=document.getElementById('totalRangeMonth'), ba=document.getElementById('totalRangeAll');
+  if(bm) bm.classList.toggle('on', range==='month');
+  if(ba) ba.classList.toggle('on', range==='all');
+  if(range==='month'){ totalChartYear=null; totalChartMonth=null; updateTotalChartYmLabel(); }
+  var ent=getMonthEntries();
+  requestAnimationFrame(function(){ drawTotalChart(ent); });
+}
+
+/* 총 자산 추이 헤더의 연/월 pill 텍스트 갱신 */
+function updateTotalChartYmLabel(){
+  var el=document.getElementById('totalChartYmPill');
+  if(!el) return;
+  if(totalChartYear!==null){
+    el.textContent=totalChartYear+'년 '+(totalChartMonth+1)+'월 ▾';
+    el.classList.add('active');
+  } else {
+    el.textContent=dashYear+'년 '+(dashMonth+1)+'월 ▾';
+    el.classList.remove('active');
+  }
+}
+
+/* 총 자산 추이: 과거 연/월을 선택해 해당 월 그래프만 보기 */
+function showTotalChartMonthPicker(){
+  var old=document.getElementById('tcYmOverlay'); if(old) old.remove();
+  var overlay=document.createElement('div');
+  overlay.id='tcYmOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;padding-top:80px;backdrop-filter:blur(4px)';
+
+  var yms=getAvailableYearMonths();
+  var curY=totalChartYear!==null?totalChartYear:dashYear;
+  var curM=totalChartMonth!==null?totalChartMonth:dashMonth;
+  var curYm=curY+'-'+padZ(curM+1);
+
+  var byYear={};
+  yms.forEach(function(ym){
+    var y=ym.slice(0,4);
+    if(!byYear[y]) byYear[y]=[];
+    byYear[y].push(ym);
+  });
+  var years=Object.keys(byYear).sort().reverse();
+
+  var bodyHtml='';
+  years.forEach(function(y){
+    bodyHtml+='<div style="font-size:11px;font-weight:700;color:var(--text3);margin:10px 0 6px;padding-left:2px">'+y+'년</div>';
+    bodyHtml+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+    byYear[y].forEach(function(ym){
+      var mnum=parseInt(ym.slice(5,7),10);
+      var sel=(ym===curYm)?' tcm-sel':'';
+      bodyHtml+='<div class="tcm-item'+sel+'" data-ym="'+ym+'">'+mnum+'월</div>';
+    });
+    bodyHtml+='</div>';
+  });
+  if(!years.length) bodyHtml='<div style="padding:20px;text-align:center;color:var(--text3);font-size:12px">기록된 데이터가 없습니다</div>';
+
+  var resetBtnHtml = totalChartYear!==null
+    ? '<button id="tcYmReset" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">이번 달로 복귀</button>'
+    : '';
+
+  overlay.innerHTML='<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:280px;max-height:70vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)">'+
+    '<div style="padding:12px 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface)">'+
+      '<div style="font-size:13px;font-weight:700;color:var(--text)">총 자산 추이 — 월 선택</div>'+
+      '<button id="tcYmClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:14px">✕</button>'+
+    '</div>'+
+    '<div style="padding:4px 14px 14px">'+bodyHtml+resetBtnHtml+'</div>'+
+  '</div>';
+
+  document.body.appendChild(overlay);
+  overlay.querySelector('#tcYmClose').onclick=function(){ overlay.remove(); };
+
+  var resetBtn=overlay.querySelector('#tcYmReset');
+  if(resetBtn) resetBtn.onclick=function(){
+    totalChartYear=null; totalChartMonth=null;
+    overlay.remove();
+    updateTotalChartYmLabel();
+    var ent=getMonthEntries();
+    requestAnimationFrame(function(){ drawTotalChart(ent); });
+  };
+
+  overlay.addEventListener('click',function(e){
+    var ymEl = e.target.classList && e.target.classList.contains('tcm-item') ? e.target : null;
+    if(ymEl){
+      var ym=ymEl.getAttribute('data-ym');
+      var parts=ym.split('-');
+      totalChartYear=parseInt(parts[0],10);
+      totalChartMonth=parseInt(parts[1],10)-1;
+      totalRange='month';
+      var bm=document.getElementById('totalRangeMonth'), ba=document.getElementById('totalRangeAll');
+      if(bm) bm.classList.add('on');
+      if(ba) ba.classList.remove('on');
+      overlay.remove();
+      updateTotalChartYmLabel();
+      requestAnimationFrame(function(){ drawTotalChart(getMonthEntries()); });
+    } else if(e.target===overlay){ overlay.remove(); }
+  });
+}
+
+/* 전체 날짜를 정렬된 배열로 반환 */
+function getAllEntries(){
+  var keys=[];
+  for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)) keys.push(k);
+  keys.sort();
+  return keys.map(function(k){ return [k, MEM.stockData[k]]; });
+}
 var dashEntryIdx = -1;
 var _gsQ = [];        // JSONP 요청 큐
 var _gsRunning = false;
@@ -978,14 +1357,30 @@ function getYe(e){ if(!e||e.yesueum===undefined||e.yesueum===''||e.yesueum===nul
 /* ═══════════════════════════════════
    UI 헬퍼
 ═══════════════════════════════════ */
-function setDot(s,t){ document.getElementById('dot').className='dot '+s; document.getElementById('stxt').textContent=t; }
+function setDot(s,t){ document.getElementById('dot').className='dot'+(s?' '+s:''); document.getElementById('stxt').textContent=t; }
 function showLoader(t){ document.getElementById('ltxt').textContent=t||'처리 중...'; document.getElementById('loader').classList.add('on'); }
 function hideLoader(){ document.getElementById('loader').classList.remove('on'); }
 
 /* ═══════════════════════════════════
    설정
 ═══════════════════════════════════ */
-function openSettings(){ document.getElementById('urlInput').value=MEM.scriptUrl; document.getElementById('merr').textContent=''; document.getElementById('overlay').classList.add('on'); }
+function openSettings(){
+  document.getElementById('urlInput').value=MEM.scriptUrl;
+  document.getElementById('merr').textContent='';
+  document.getElementById('overlay').classList.add('on');
+  /* 현재 컬러 테마 버튼 활성 표시 */
+  COLOR_THEMES.forEach(function(t){
+    var btn=document.getElementById('ctb-'+t);
+    if(btn) btn.classList.toggle('active', t===currentColorTheme);
+  });
+  /* 구형식 데이터가 남아있으면 재저장 버튼 노출 */
+  var mrow=document.getElementById('migrateRow'), mcnt=countOldFormatEntries();
+  if(mrow){
+    mrow.style.display=mcnt>0?'block':'none';
+    var mlbl=document.getElementById('migrateCount');
+    if(mlbl) mlbl.textContent=mcnt;
+  }
+}
 function closeSettings(){ document.getElementById('overlay').classList.remove('on'); }
 function connectUrl(){
   var url=document.getElementById('urlInput').value.trim();
@@ -1057,25 +1452,58 @@ function pullFromSheets(){
   setDot('ing','동기화 중...');
   doJsonp('getAll', function(result){
     if(result && result.data !== undefined){
-      var clean={}, k;
+      var clean={}, k, migratedCount=0;
       for(k in result.data){
         if(!result.data.hasOwnProperty(k)) continue;
         var nd=normDate(k);
-        if(nd) clean[nd]=result.data[k];
+        if(!nd) continue;
+        var rawEntry=result.data[k];
+        var wasOld=isOldFormatValues(rawEntry&&rawEntry.values);
+        clean[nd]=migrateEntryOldToNew(rawEntry);
+        if(wasOld) migratedCount++;
       }
       MEM.stockData=clean;
       if(result.meta){
-        try{ if(result.meta.dailyProfits) dailyProfits=JSON.parse(result.meta.dailyProfits); }catch(e){}
+        /* ── dailyProfits: Sheets 값을 기준으로 하되 로컬에만 있는 키는 보존 ── */
+        try{
+          if(result.meta.dailyProfits){
+            var fromSheets=JSON.parse(result.meta.dailyProfits);
+            /* Sheets 기록이 있으면 Sheets 우선, 없으면 로컬 유지 */
+            var merged={};
+            /* 로컬 먼저 복사 */
+            for(var lk in dailyProfits) if(dailyProfits.hasOwnProperty(lk)) merged[lk]=dailyProfits[lk];
+            /* Sheets로 덮어쓰기 (Sheets가 더 최신이므로 항상 우선) */
+            for(var sk in fromSheets) if(fromSheets.hasOwnProperty(sk)) merged[sk]=fromSheets[sk];
+            dailyProfits=merged;
+          }
+        }catch(e){ console.warn('dailyProfits parse error',e); }
+
+        try{ if(result.meta.loanAmount) LOAN_FIXED=Number(result.meta.loanAmount)||0; }catch(e){}
+        try{
+          if(result.meta.loanData){
+            var ld=JSON.parse(result.meta.loanData);
+            if(Array.isArray(ld)&&ld.length===3) ld.forEach(function(v,i){ LOANS[i].amt=Number(v)||0; });
+          }
+        }catch(e){}
+
+        /* depositLogs도 동일하게 merge */
+        try{
+          if(result.meta.depositLogs){
+            var depFromSheets=JSON.parse(result.meta.depositLogs);
+            var depMerged={};
+            for(var dk in depositLogs) if(depositLogs.hasOwnProperty(dk)) depMerged[dk]=depositLogs[dk];
+            for(var dsk in depFromSheets) if(depFromSheets.hasOwnProperty(dsk)) depMerged[dsk]=depFromSheets[dsk];
+            depositLogs=depMerged;
+          }
+        }catch(e){ console.warn('depositLogs parse error',e); }
       }
       var cnt=Object.keys(clean).length;
-      setDot('ok', cnt+'개 기록');
-      console.log('[Sheets] 로드 완료:', cnt+'개');
+      setDot('ok', cnt+'개 기록'+(migratedCount>0?' (구형식 '+migratedCount+'건 자동 변환)':''));
     } else {
-      console.error('[Sheets] 실패:', result);
       setDot('err','연결 실패');
     }
     dashEntryIdx=-1;
-    buildCal(); renderDash(); renderHist();
+    buildCal(); renderDash(); renderHist(); renderDepositCard();
     var ent=getMonthEntries();
     setTimeout(function(){
       requestAnimationFrame(function(){ drawTotalChart(ent); drawDeltaChart(ent); });
@@ -1107,6 +1535,67 @@ function saveEntry(){
   });
 }
 
+/* ═══════════════════════════════════
+   구형식 데이터 → Sheets에 영구 재저장
+   pullFromSheets가 메모리상에서는 이미 신형식(N=16)으로
+   변환해 보여주지만, 시트 원본은 그대로 구형식(N=14)으로
+   남아있다. 이 함수는 변환된 값을 실제로 다시 저장해
+   시트 자체를 신형식으로 갱신한다. 순차 저장(한 번에 하나씩)
+   으로 Apps Script 과부하를 피한다.
+═══════════════════════════════════ */
+var _migrating = false;
+function countOldFormatEntries(){
+  var n=0;
+  for(var k in MEM.stockData){
+    if(!MEM.stockData.hasOwnProperty(k)) continue;
+    /* pullFromSheets가 이미 변환을 마쳤으므로 여기선 항상 N=16이지만,
+       변환 표시를 위해 원본 pull 시점에 기록해둔 플래그를 사용 */
+    if(MEM.stockData[k].__migratedFromOld) n++;
+  }
+  return n;
+}
+function migrateAndResave(){
+  if(_migrating) return;
+  var dates=[];
+  for(var k in MEM.stockData){
+    if(MEM.stockData.hasOwnProperty(k) && MEM.stockData[k].__migratedFromOld) dates.push(k);
+  }
+  if(!dates.length){ alert('재저장이 필요한 구형식 데이터가 없습니다.'); return; }
+  if(!confirm(dates.length+'건의 기록을 새 순서(거래3·20%3 추가분 포함)로 Google Sheets에 다시 저장합니다.\n시간이 걸릴 수 있으며, 완료 전에는 창을 닫지 마세요.\n계속할까요?')) return;
+
+  dates.sort();
+  _migrating=true;
+  var total=dates.length, done=0;
+  showLoader('구형식 데이터 변환 중... (0/'+total+')');
+
+  function saveNext(){
+    if(done>=total){
+      _migrating=false;
+      showLoader('변환 완료 — 최종 확인 중...');
+      setTimeout(function(){
+        pullFromSheets();
+        hideLoader();
+        alert(total+'건의 데이터를 새 형식으로 재저장했습니다.');
+      }, 4000);
+      return;
+    }
+    var ds=dates[done];
+    var entry=MEM.stockData[ds];
+    var payload={
+      action:'save', date:ds,
+      values:entry.values.slice(),
+      names:(Array.isArray(entry.names)?entry.names:MEM.stockNames).slice(),
+      yesueum:entry.yesueum
+    };
+    doPost(payload, function(ok){
+      done++;
+      showLoader('구형식 데이터 변환 중... ('+done+'/'+total+')'+(ok?'':' — 일부 실패, 계속 진행'));
+      setTimeout(saveNext, 600); /* Apps Script 연속 호출 간 최소 간격 */
+    });
+  }
+  saveNext();
+}
+
 /* 삭제: POST 후 3초 기다렸다가 pull */
 function delEntry(date){
   if(!confirm(fmtDate(date)+' 기록을 삭제하시겠습니까?')) return;
@@ -1134,14 +1623,34 @@ function buildCal(){
   for(var pi=0;pi<first;pi++){var pd=document.createElement('div');pd.className='cal-day other';pd.textContent=prevLast-first+pi+1;grid.appendChild(pd);}
   for(var day=1;day<=last;day++){
     var dd=padZ(day),ds=y+'-'+mm+'-'+dd,dow=(first+day-1)%7;
+    var isWeekend=(dow===0||dow===6);
+    var isHoliday=isKrHoliday(ds);
+    var isBlocked=isWeekend||isHoliday;
     var el=document.createElement('div');
     var c='cal-day';
-    if(dow===0) c+=' sun'; if(dow===6) c+=' sat';
+    if(dow===0) c+=' sun';
+    if(dow===6) c+=' sat';
+    if(isHoliday&&!isWeekend) c+=' sun'; /* 공휴일 빨간색 */
+    if(isBlocked) c+=' blocked';
     if(recorded[ds]) c+=' has-data';
     if(ds===selectedDate) c+=' selected';
     if(ds===today) c+=' today';
-    el.className=c; el.textContent=day;
-    (function(s){el.onclick=function(){selectDate(s);};})(ds);
+    el.className=c;
+    el.textContent=day;
+    /* 공휴일 작은 점 표시 */
+    if(isHoliday){
+      el.style.position='relative';
+      var dot=document.createElement('span');
+      dot.style.cssText='position:absolute;top:2px;right:2px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6';
+      el.appendChild(dot);
+    }
+    if(!isBlocked){
+      (function(s){el.onclick=function(){selectDate(s);};})(ds);
+    } else {
+      el.style.opacity='.3';
+      el.style.cursor='default';
+      el.style.pointerEvents='none';
+    }
     grid.appendChild(el);
   }
   var rem=(first+last)%7===0?0:7-(first+last)%7;
@@ -1160,7 +1669,26 @@ function onNum(el){
   el.value=n.toLocaleString('ko-KR');
   var diff=el.value.length-old;try{el.setSelectionRange(pos+diff,pos+diff);}catch(e){}
 }
-function getRaw(id){var el=document.getElementById(id);if(!el)return'';var v=el.value.replace(/,/g,'');return v===''?'':Number(v);}
+/* 부호 허용 버전 — 수익금액(손해 포함) */
+function onNumSigned(el){
+  var v=el.value;
+  var neg=v.trim().startsWith('-');
+  var raw=v.replace(/[^0-9]/g,'');
+  if(!raw){el.value=neg?'-':'';return;}
+  var n=parseInt(raw,10);
+  var pos=el.selectionStart,old=el.value.length;
+  el.value=(neg?'-':'')+n.toLocaleString('ko-KR');
+  var diff=el.value.length-old;try{el.setSelectionRange(pos+diff,pos+diff);}catch(e){}
+}
+function getRawSigned(id){
+  var el=document.getElementById(id);if(!el)return'';
+  var v=el.value.trim();
+  var neg=v.startsWith('-');
+  var num=Number(v.replace(/[^0-9]/g,''));
+  return v===''?'':( neg?-num:num );
+}
+function getRaw(id){var el=document.getElementById(id);if(!el)return'';var v=el.value.replace(/,/g,'').replace(/-/g,'');return v===''?'':Number(v);}
+
 function buildGrid(){
   var names=MEM.stockNames, exist=selectedDate&&MEM.stockData[selectedDate]?MEM.stockData[selectedDate]:{};
   var grid=document.getElementById('sgrid'); grid.innerHTML='';
@@ -1207,8 +1735,11 @@ function goTab(tab){
 ═══════════════════════════════════ */
 function setChartType(which,type,btn){
   chartTypes[which]=type;
+  /* 같은 그룹 내 chart-type 버튼만 토글 (all-days-btn 제외) */
   var btns=btn.parentNode.querySelectorAll('.ct-btn');
-  for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  for(var i=0;i<btns.length;i++){
+    if(!btns[i].classList.contains('all-days-btn')) btns[i].classList.remove('on');
+  }
   btn.classList.add('on');
   var entries=getMonthEntries();
   requestAnimationFrame(function(){ if(which==='total') drawTotalChart(entries); else drawDeltaChart(entries); });
@@ -1217,12 +1748,33 @@ function setChartType(which,type,btn){
 /* ═══════════════════════════════════
    대시보드
 ═══════════════════════════════════ */
-function chMon(d){ dashMonth+=d; if(dashMonth>11){dashMonth=0;dashYear++;} if(dashMonth<0){dashMonth=11;dashYear--;} dashEntryIdx=-1; renderDash(); }
+function chMon(d){
+  dashMonth+=d;
+  if(dashMonth>11){dashMonth=0;dashYear++;}
+  if(dashMonth<0){dashMonth=11;dashYear--;}
+  dashEntryIdx=-1; /* 말일(마지막 입력일)로 자동 이동 */
+  totalChartYear=null; totalChartMonth=null; /* 페이지 월 이동 시 총 자산 추이도 현재월로 복귀 */
+  renderDash();
+}
 function getMonthEntries(){
   var mm=padZ(dashMonth+1), ym=dashYear+'-'+mm, res=[];
   for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(ym)===0) res.push([k,MEM.stockData[k]]);
   res.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});
   return res;
+}
+/* 임의의 연/월에 대한 엔트리 (총 자산 추이 과거월 보기용) */
+function getEntriesForYM(y,m){
+  var mm=padZ(m+1), ym=y+'-'+mm, res=[];
+  for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(ym)===0) res.push([k,MEM.stockData[k]]);
+  res.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});
+  return res;
+}
+/* 데이터가 존재하는 연-월(YYYY-MM) 목록, 오름차순 */
+function getAvailableYearMonths(){
+  var set={};
+  for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)) set[k.slice(0,7)]=true;
+  var arr=Object.keys(set); arr.sort();
+  return arr;
 }
 function chDay(d){
   var entries=getMonthEntries(); if(!entries.length) return;
@@ -1241,6 +1793,8 @@ function updateDayView(entries){
   if(idx<0) idx=0; if(idx>=entries.length) idx=entries.length-1;
   dashEntryIdx=idx;
   document.getElementById('dayLbl').textContent=entries[idx][0].slice(5);
+  document.getElementById('dayLbl').style.cursor='pointer';
+  document.getElementById('dayLbl').onclick=function(){ showDayCalPopup(); };
   document.getElementById('dayPrev').disabled=(idx===0);
   document.getElementById('dayNext').disabled=(idx===entries.length-1);
   drawKpi(entries); drawBrokerPills(entries); drawAccTable(entries);
@@ -1248,68 +1802,49 @@ function updateDayView(entries){
 function renderDash(){
   var ml=dashYear+'년 '+(dashMonth+1)+'월';
   document.getElementById('mlbl').textContent=ml;
-  document.getElementById('cperiod1').textContent=ml+' \u25be';
+  document.getElementById('cperiod1').textContent=ml;
   document.getElementById('cperiod2').textContent=ml;
+  updateTotalChartYmLabel();
   var entries=getMonthEntries();
+  /* dashEntryIdx=-1이면 말일(마지막 입력일) 자동 선택 */
   if(dashEntryIdx===-1&&entries.length>0) dashEntryIdx=entries.length-1;
   if(entries.length>0&&dashEntryIdx>=entries.length) dashEntryIdx=entries.length-1;
   updateDayView(entries);
   requestAnimationFrame(function(){ drawTotalChart(entries); drawDeltaChart(entries); });
 }
 
-/* ═══ 총 자산 추이: 연/월 선택 팝업 ═══ */
-var mpYearVal = 0;
-function toggleMonthPicker(e){
-  if(e) e.stopPropagation();
-  var p = document.getElementById('monthPicker');
-  var willOpen = !p.classList.contains('on');
-  document.querySelectorAll('.month-picker.on').forEach(function(el){ el.classList.remove('on'); });
-  if(willOpen){
-    mpYearVal = dashYear;
-    renderMonthPicker();
-    p.classList.add('on');
-  }
-}
-function mpYear(d){ mpYearVal += d; renderMonthPicker(); }
-function renderMonthPicker(){
-  document.getElementById('mpYearLbl').textContent = mpYearVal + '\ub144';
-  var grid = document.getElementById('mpMonthGrid');
-  grid.innerHTML = '';
-  for(var m=0; m<12; m++){
-    var cell = document.createElement('div');
-    cell.className = 'mp-month-cell' + ((mpYearVal===dashYear && m===dashMonth) ? ' mp-sel' : '');
-    cell.textContent = (m+1) + '\uc6d4';
-    (function(mm){
-      cell.onclick = function(){ selectMpMonth(mpYearVal, mm); };
-    })(m);
-    grid.appendChild(cell);
-  }
-}
-function selectMpMonth(y, m){
-  dashYear = y; dashMonth = m; dashEntryIdx = -1;
-  document.getElementById('monthPicker').classList.remove('on');
-  renderDash();
-}
-document.addEventListener('click', function(e){
-  var p = document.getElementById('monthPicker');
-  if(p && p.classList.contains('on') && !p.contains(e.target) && e.target.id!=='cperiod1'){
-    p.classList.remove('on');
-  }
-});
-
 /* 기간 상태 */
-var loanExcludeMode=false, LOAN_FIXED=200000000;
+var loanExcludeMode=false;
+var LOANS=[
+  {name:'카카오 마이너스통장 대출', amt:0},
+  {name:'신한보험 대출',             amt:0},
+  {name:'하나 전세 대출',            amt:0}
+];
+/* 3개 합산 */
+function LOAN_TOTAL(){ return LOANS[0].amt+LOANS[1].amt+LOANS[2].amt; }
+/* 하위 호환 — 단일 값 참조 부분 대체 */
+var LOAN_FIXED=200000000; /* 초기값, 동기화 후 LOAN_TOTAL()로 대체 */
 var profitPeriod='month', compoundPeriod='month';
 var dailyProfits={};
 
-function getMonthProfit(){
+function getMonthProfit(upToDate){
   var mm=padZ(dashMonth+1),ym=dashYear+'-'+mm,sum=0;
-  for(var k in dailyProfits) if(dailyProfits.hasOwnProperty(k)&&k.indexOf(ym)===0) sum+=Number(dailyProfits[k])||0;
+  for(var k in dailyProfits){
+    if(!dailyProfits.hasOwnProperty(k)) continue;
+    if(k.indexOf(ym)!==0) continue;
+    if(upToDate && k>upToDate) continue;
+    sum+=Number(dailyProfits[k])||0;
+  }
   return sum;
 }
-function getYearProfit(){
+function getYearProfit(upToDate){
   var ys=String(dashYear),sum=0;
-  for(var k in dailyProfits) if(dailyProfits.hasOwnProperty(k)&&k.indexOf(ys)===0) sum+=Number(dailyProfits[k])||0;
+  for(var k in dailyProfits){
+    if(!dailyProfits.hasOwnProperty(k)) continue;
+    if(k.indexOf(ys)!==0) continue;
+    if(upToDate && k>upToDate) continue;
+    sum+=Number(dailyProfits[k])||0;
+  }
   return sum;
 }
 function getYearCompound(entries){
@@ -1328,89 +1863,583 @@ function getYearCompound(entries){
 
 function drawKpi(entries){
   var c=document.getElementById('kpiGrid');
+
+  /* entries 없는 달 — dailyProfits만으로 표시 */
   if(!entries.length){
-    c.innerHTML='<div class="kpi wide" style="grid-column:span 4"><div class="kpi-lbl">이 달 데이터 없음</div><div class="kpi-val flat" style="font-size:15px">왼쪽에서 날짜를 선택하고 금액을 입력하세요</div></div>';
+    var noEntCutoff=dashYear+'-'+padZ(dashMonth+1)+'-31';
+    var noEntProfit=getMonthProfit(noEntCutoff);
+    /* 이 달 마지막 입력일 */
+    var mm0=padZ(dashMonth+1),ym0=dashYear+'-'+mm0;
+    var profKeys=[]; for(var pk in dailyProfits) if(dailyProfits.hasOwnProperty(pk)&&pk.indexOf(ym0)===0) profKeys.push(pk);
+    profKeys.sort();
+    var noEntDate=profKeys.length?profKeys[profKeys.length-1]:'';
+    var noEntDayP=noEntDate&&dailyProfits[noEntDate]?Number(dailyProfits[noEntDate]):0;
+    if(noEntDate){ try{document.getElementById('dayLbl').textContent=noEntDate.slice(5);}catch(e){} }
+    var neDayPHtml=noEntDayP!==0?
+      '<div style="margin-top:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">당일 수익 실현</div>'+
+      '<span style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:800;color:'+(noEntDayP>0?'#E52D2D':'#5B9BF8')+'">'+fmtW(noEntDayP)+'</span></div>':'';
+    c.innerHTML=
+      '<div class="kpi wide" style="position:relative">'+
+        '<div class="kpi-glow" style="background:rgba(91,155,248,.15);pointer-events:none"></div>'+
+        '<div class="kpi-lbl" style="font-size:11px">이 달 계좌 입력 없음</div>'+
+        '<div class="kpi-val flat" style="font-size:14px;margin-top:4px">계좌 금액 미입력</div>'+
+        neDayPHtml+
+      '</div>'+
+      '<div class="kpi" id="deltaHistCard2" style="cursor:pointer;user-select:none">'+
+        '<div class="kpi-glow" style="background:rgba(200,160,106,.1);pointer-events:none"></div>'+
+        '<div class="kpi-lbl" style="margin-bottom:4px">전일 대비 증감 기록</div>'+
+        '<div class="kpi-val flat" style="font-size:13px">계좌 데이터 없음</div>'+
+      '</div>'+
+      '<div class="kpi" id="profitKpiCard" style="cursor:pointer;user-select:none" title="탭하면 상세 내역 확인">'+
+        '<div class="kpi-glow" style="background:rgba(91,155,248,.25);pointer-events:none"></div>'+
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'+
+          '<div class="kpi-lbl" style="margin-bottom:0">당월 수익 실현</div>'+
+          '<span style="font-size:10px;color:var(--text3)">▸ 내역보기</span>'+
+        '</div>'+
+        '<div class="kpi-val '+clsN(noEntProfit)+'">'+fmtW(noEntProfit)+'</div>'+
+        '<div class="kpi-sub flat">'+dashYear+'년 '+(dashMonth+1)+'월 누적 합산</div>'+
+      '</div>';
+    var pkCard=c.querySelector('#profitKpiCard');
+    if(pkCard) pkCard.onclick=function(){ showProfitPopup(dashYear, dashMonth); };
     return;
   }
   var idx=dashEntryIdx===-1?entries.length-1:dashEntryIdx;
   if(idx>=entries.length) idx=entries.length-1;
   var last=entries[idx][1], total=getTotal(last);
   var prev=idx>0?getTotal(entries[idx-1][1]):total;
-  /* dMonth: 이달 첫 입력일 총자산 대비 현재 증감 */
   var first=getTotal(entries[0][1]);
-  var dDay=total-prev;
-  var dMonth=total-first;
-  var pct=first?((dMonth/first)*100).toFixed(2):'0.00';
+  /* 전일 대비 — 이달 첫 입력일이면 전달 마지막 기록 기준으로 계산 */
+  var dDay;
+  if(idx===0){
+    /* 이달 첫 번째 날: 전달 마지막 입력값을 찾아 비교 */
+    var prevMonthTotal=(function(){
+      var pm=dashMonth-1, py=dashYear;
+      if(pm<0){pm=11;py--;}
+      var pmm=padZ(pm+1), pym=py+'-'+pmm;
+      var pkeys=[];
+      for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(pym)===0) pkeys.push(k);
+      pkeys.sort();
+      return pkeys.length?getTotal(MEM.stockData[pkeys[pkeys.length-1]]):null;
+    })();
+    dDay = prevMonthTotal!==null ? total-prevMonthTotal : 0;
+  } else {
+    dDay = total-prev;
+  }
+  var curDs=entries[idx][0];
+  var dayP=dailyProfits[curDs]?Number(dailyProfits[curDs]):0;
 
   /* 대출포함/제외 */
-  var dispTotal=loanExcludeMode?total-LOAN_FIXED:total;
+  var dispTotal=loanExcludeMode?total-LOAN_TOTAL():total;
   var loanStyle=loanExcludeMode
     ?'background:rgba(251,113,133,.25);border:1px solid rgba(251,113,133,.5);color:#fb7185;'
     :'background:var(--surface3);border:1px solid var(--border2);color:var(--text2);';
   var loanTxt=loanExcludeMode?'대출제외':'대출포함';
 
-  /* 복리 증감
-     월간 버튼 = 전일 대비 증감 (dDay)
-     연간 버튼 = 올해 첫 기록 대비 누적 증감 */
-  var compVal,compPct;
-  if(compoundPeriod==='month'){
-    compVal=dDay;
-    compPct=prev?((dDay/prev)*100).toFixed(2):'0.00';
-  } else {
-    var yc=getYearCompound(entries); compVal=yc.val; compPct=yc.pct;
-  }
-  var compLbl=(compoundPeriod==='month'?'전일 대비 증감':'연간 누적 증감')+'(복리)';
-  var compBtnTxt=compoundPeriod==='month'?'월간':'연간';
+  /* ── 누적 복리 수익 3개 값 계산 ── */
+  var curTotal = total; /* 해당일 현재 총 자산 */
 
-  /* 실현 수익 */
-  var profitVal=(profitPeriod==='month')?getMonthProfit():getYearProfit();
-  var profitLbl=(profitPeriod==='month'?'월간':'연간')+'증감 (실현 수익)';
-  var profitBtnTxt=profitPeriod==='month'?'월간':'연간';
+  /* 1) 월간 누적 증감: 해당일 총 자산 - 해당 월 첫 번째 날 총 자산 */
+  var mthCum = (function(){
+    var mm=padZ(dashMonth+1), ym=dashYear+'-'+mm, keys=[];
+    for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(ym)===0) keys.push(k);
+    keys.sort();
+    if(!keys.length) return 0;
+    /* 해당 월 첫 입력일 (curDs 이전 또는 같은 날 중 가장 앞) */
+    var base = keys[0];
+    return curTotal - getTotal(MEM.stockData[base]);
+  })();
 
-  /* 당일 수익 */
-  var curDs=entries[idx][0];
-  var dayP=dailyProfits[curDs]?Number(dailyProfits[curDs]):0;
-  var dayPHtml=dayP!==0?' &nbsp;<span style="color:#fbbf24;font-size:10px;font-weight:700">실현 '+fmtW(dayP)+'</span>':'';
+  /* 2) 연간 누적 증감: 해당일 총 자산 - 해당 연도 첫 번째 날 총 자산 */
+  var yrCum = (function(){
+    var ys=String(dashYear), keys=[];
+    for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(ys)===0) keys.push(k);
+    keys.sort();
+    if(!keys.length) return 0;
+    var base = keys[0];
+    return curTotal - getTotal(MEM.stockData[base]);
+  })();
+
+  /* 3) 총 누적 증감: 해당일 총 자산 - 전체 최초 입력일 총 자산 */
+  var totCum = (function(){
+    var keys=[];
+    for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)) keys.push(k);
+    keys.sort();
+    if(!keys.length) return 0;
+    var base = keys[0];
+    return curTotal - getTotal(MEM.stockData[base]);
+  })();
+
+  /* ── 당월 수익 실현 ── */
+  var profitVal=(profitPeriod==='month')?getMonthProfit(curDs):getYearProfit(curDs);
+  var profitLbl='당월 수익 실현';
 
   var btnBase='font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;cursor:pointer;border:1px solid;transition:all .15s;';
   var btnOn=btnBase+'background:var(--accent2);color:#0a0e1a;border-color:var(--accent2);';
   var btnOff=btnBase+'background:var(--surface3);color:var(--text2);border-color:var(--border2);';
 
+  /* 전일 대비 + 당일 수익 실현: 라벨 한 줄 → 금액 한 줄 */
+  var dDayColor=dDay>0?'#E52D2D':dDay<0?'#5B9BF8':'var(--text2)';
+  var dDayHtml=
+    '<div style="margin-top:8px">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">'+
+        '<span style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.2px">전일 대비</span>'+
+        (dayP!==0?'<span style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.2px">당일 수익 실현</span>':'')+
+      '</div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+        '<span style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:700;color:'+dDayColor+'">'+fmtD(dDay)+'</span>'+
+        (dayP!==0?'<span style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:800;color:'+(dayP>0?'#E52D2D':'#5B9BF8')+';white-space:nowrap">'+fmtW(dayP)+'</span>':'')+
+      '</div>'+
+    '</div>';
+
+  /* 전일 대비 증감 기록 카드 — 당일 포함, 최신순 3건 미리보기 */
+  var deltaEntries=[];
+  for(var di=1;di<entries.length;di++){
+    var dv=getTotal(entries[di][1])-getTotal(entries[di-1][1]);
+    deltaEntries.push({date:entries[di][0], val:dv});
+  }
+  var deltaRev=deltaEntries.slice().reverse();
+  var previewHtml='';
+  var showN=Math.min(3,deltaRev.length);
+  for(var pi=0;pi<showN;pi++){
+    var ditem=deltaRev[pi];
+    var dcol=ditem.val>0?'#E52D2D':ditem.val<0?'#5B9BF8':'var(--text2)';
+    previewHtml+='<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border)">'+
+      '<span style="font-size:11px;color:var(--text2);font-weight:600">'+ditem.date.slice(5)+'</span>'+
+      '<span style="font-family:\'DM Mono\',monospace;font-size:12px;font-weight:700;color:'+dcol+'">'+fmtD(ditem.val)+'</span>'+
+    '</div>';
+  }
+  if(!deltaRev.length) previewHtml='<div style="font-size:11px;color:var(--text3);margin-top:6px">기록 없음</div>';
+
   c.innerHTML=
     '<div class="kpi wide" id="kTot" style="position:relative">'+
       '<div class="kpi-glow" style="background:rgba(200,160,106,.4);pointer-events:none"></div>'+
-      '<button id="loanExclBtn" style="position:absolute;right:10px;top:12px;'+loanStyle+'font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;">'+loanTxt+'</button>'+
-      '<div class="kpi-lbl">현재 총 자산'+(loanExcludeMode?' <span style="font-size:10px;color:#fb7185">(대출 -&#8361;200,000,000)</span>':'')+'</div>'+
-      '<div class="kpi-val" style="padding-right:90px">'+fmtW(dispTotal)+'</div>'+
-      '<div class="kpi-sub '+clsN(dDay)+'">전일 대비 '+fmtD(dDay)+dayPHtml+'</div>'+
-    '</div>'+
-    '<div class="kpi">'+
-      '<div class="kpi-glow" style="background:rgba(248,113,113,.3);pointer-events:none"></div>'+
-      '<div class="kpi-lbl" style="display:flex;align-items:center;justify-content:space-between;gap:4px">'+
-        '<span>'+compLbl+'</span>'+
-        '<button id="cPeriodBtn" style="'+(compoundPeriod==='month'?btnOff:btnOn)+'">'+compBtnTxt+'</button>'+
+      '<div style="position:absolute;right:10px;top:12px;display:flex;gap:5px;align-items:center">'+
+        '<button id="loanExclBtn" style="'+loanStyle+'font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;">'+loanTxt+'</button>'+
+        '<button id="loanEditBtn" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text2);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;">수정</button>'+
       '</div>'+
-      /* 복리 증감: 반드시 fmtD (증감액) */
-      '<div class="kpi-val '+clsN(compVal)+'">'+(compVal===0?'±₩0':(compVal>0?'+₩':'-₩')+Math.abs(compVal).toLocaleString('ko-KR'))+'</div>'+
-      '<div class="kpi-sub '+clsN(compVal)+'">'+(compVal>=0?'+':'')+compPct+'%</div>'+
+      '<div class="kpi-lbl" style="font-size:12px">현재 총 자산'+(loanExcludeMode?' <span style="font-size:10px;color:#E52D2D">(대출 -₩'+LOAN_TOTAL().toLocaleString('ko-KR')+')</span>':'')+'</div>'+
+      '<div class="kpi-val" style="padding-right:90px">'+fmtW(dispTotal)+'</div>'+
+      dDayHtml+
     '</div>'+
-    '<div class="kpi">'+
-      '<div class="kpi-glow" style="background:rgba(96,165,250,.25);pointer-events:none"></div>'+
-      '<div class="kpi-lbl" style="display:flex;align-items:center;justify-content:space-between;gap:4px">'+
-        '<span>'+profitLbl+'</span>'+
-        '<button id="pPeriodBtn" style="'+(profitPeriod==='month'?btnOff:btnOn)+'">'+profitBtnTxt+'</button>'+
+    '<div class="kpi" id="deltaHistCard" style="cursor:pointer;user-select:none" title="탭하면 전체 기록 확인">'+
+      '<div class="kpi-glow" style="background:rgba(200,160,106,.15);pointer-events:none"></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'+
+        '<div class="kpi-lbl" style="margin-bottom:0">전일 대비 증감 기록</div>'+
+        '<span style="font-size:10px;color:var(--text3)">▸ 전체보기</span>'+
+      '</div>'+
+      previewHtml+
+    '</div>'+
+    '<div class="kpi" id="profitKpiCard" style="cursor:pointer;user-select:none" title="탭하면 상세 내역 확인">'+
+      '<div class="kpi-glow" style="background:rgba(91,155,248,.25);pointer-events:none"></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'+
+        '<div class="kpi-lbl" style="margin-bottom:0">'+profitLbl+'</div>'+
+        '<span style="font-size:10px;color:var(--text3)">▸ 내역보기</span>'+
       '</div>'+
       '<div class="kpi-val '+clsN(profitVal)+'">'+fmtW(profitVal)+'</div>'+
-      '<div class="kpi-sub flat">'+dashYear+'년 '+(profitPeriod==='month'?(dashMonth+1)+'월 ':'')+'누적</div>'+
+      '<div class="kpi-sub flat">'+dashYear+'년 '+(profitPeriod==='month'?(dashMonth+1)+'월 ':'')+'누적 합산</div>'+
     '</div>';
 
-  /* 이벤트 직접 연결 */
+  /* 이벤트 연결 */
   var lb=c.querySelector('#loanExclBtn');
   if(lb) lb.onclick=function(){ loanExcludeMode=!loanExcludeMode; drawKpi(getMonthEntries()); };
-  var cb=c.querySelector('#cPeriodBtn');
-  if(cb) cb.onclick=function(){ compoundPeriod=compoundPeriod==='month'?'year':'month'; drawKpi(getMonthEntries()); };
-  var pb=c.querySelector('#pPeriodBtn');
-  if(pb) pb.onclick=function(){ profitPeriod=profitPeriod==='month'?'year':'month'; drawKpi(getMonthEntries()); };
+  var leb=c.querySelector('#loanEditBtn');
+  if(leb) leb.onclick=function(e){ e.stopPropagation(); showLoanEditPopup(); };
+
+  /* 전일 대비 증감 기록 카드 → 팝업 */
+  var dhCard=c.querySelector('#deltaHistCard');
+  if(dhCard) dhCard.onclick=function(){ showDeltaPopup(entries, deltaRev); };
+
+  /* 월간증감 카드 → 팝업 */
+  var pkCard=c.querySelector('#profitKpiCard');
+  if(pkCard) pkCard.onclick=function(){ showProfitPopup(); };
+}
+
+function showDayCalPopup(){
+  var entries=getMonthEntries();
+  if(!entries.length) return;
+  var old=document.getElementById('dayCalOverlay'); if(old) old.remove();
+  var overlay=document.createElement('div');
+  overlay.id='dayCalOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;padding-top:80px;backdrop-filter:blur(4px)';
+  var y=dashYear,m=dashMonth,mm=padZ(m+1);
+  // collect available dates
+  var avail={};
+  entries.forEach(function(e){ avail[e[0]]=true; });
+  var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  var td=todayStr(), curDs=entries[dashEntryIdx===-1?entries.length-1:dashEntryIdx][0];
+  var html='<div class="ch">일</div><div class="ch">월</div><div class="ch">화</div><div class="ch">수</div><div class="ch">목</div><div class="ch">금</div><div class="ch">토</div>';
+  for(var i=0;i<first;i++) html+='<div></div>';
+  for(var d=1;d<=days;d++){
+    var ds=y+'-'+mm+'-'+padZ(d);
+    var cls='dd'; if(!avail[ds]) cls+=' dim';
+    if(ds===curDs) cls+=' dsel';
+    else if(ds===td) cls+=' dtoday';
+    html+='<div class="'+cls+'" data-date="'+ds+'">'+d+'</div>';
+  }
+  overlay.innerHTML='<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:280px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)">'+
+    '<div style="padding:12px 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">'+
+      '<div style="font-size:13px;font-weight:700;color:var(--text)">'+y+'년 '+(m+1)+'월</div>'+
+      '<button id="dayCalClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:14px">✕</button>'+
+    '</div>'+
+    '<div class="dep-cal-grid" style="padding:8px 10px 12px">'+html+'</div>'+
+  '</div>';
+  document.body.appendChild(overlay);
+  overlay.querySelector('#dayCalClose').onclick=function(){ overlay.remove(); };
+  overlay.addEventListener('click',function(e){
+    var d=e.target.getAttribute('data-date');
+    if(d&&avail[d]){
+      var idx=entries.findIndex(function(en){ return en[0]===d; });
+      if(idx>=0){ dashEntryIdx=idx; updateDayView(entries); }
+      overlay.remove();
+    } else if(e.target===overlay){ overlay.remove(); }
+  });
+  /* dim style */
+  var st=document.createElement('style');
+  st.textContent='.dd.dim{opacity:.25;cursor:default;pointer-events:none}';
+  overlay.appendChild(st);
+}
+
+function toggleDepositCard(){
+  var body=document.getElementById('depCardBody');
+  var arrow=document.getElementById('depCardArrow');
+  if(!body) return;
+  var open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  if(arrow) arrow.textContent=open?'▾ 닫기':'▸ 내역 보기';
+}
+
+function toggleDepInput(){
+  var body=document.getElementById('depInputBody');
+  var arrow=document.getElementById('depInputArrow');
+  if(!body) return;
+  var open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  if(arrow) arrow.textContent=open?'▾ 접기':'▸ 펼치기';
+}
+
+function showProfitPopup(yr, mn){
+  yr = yr!==undefined ? yr : dashYear;
+  mn = mn!==undefined ? mn : dashMonth;
+  var old=document.getElementById('profitPopupOverlay'); if(old) old.remove();
+  var overlay=document.createElement('div');
+  overlay.id='profitPopupOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)';
+
+  function buildContent(y,m){
+    var mm=padZ(m+1), ym=y+'-'+mm;
+    var keys=[];
+    for(var k in dailyProfits){
+      if(dailyProfits.hasOwnProperty(k)&&k.indexOf(ym)===0&&Number(dailyProfits[k])!==0) keys.push(k);
+    }
+    keys.sort().reverse();
+    var total=0; for(var ti=0;ti<keys.length;ti++) total+=Number(dailyProfits[keys[ti]]);
+    var tcol=total>0?'#E52D2D':total<0?'#5B9BF8':'var(--text2)';
+    /* 상단 누적 합산 배너 */
+    var sumBanner='<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);flex-shrink:0">'+
+      '<span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;text-transform:uppercase">'+y+'년 '+(m+1)+'월 누적 합산</span>'+
+      '<span style="font-family:\'DM Mono\',monospace;font-size:18px;font-weight:800;color:'+tcol+'">'+(total>0?'+':'')+fmtW(total)+'</span>'+
+    '</div>';
+    var rowsHtml='';
+    if(!keys.length){
+      rowsHtml='<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">이 달 실현 수익 기록 없음</div>';
+    } else {
+      rowsHtml='<div style="display:grid;grid-template-columns:90px 1fr;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.4px;padding:8px 16px;border-bottom:1px solid var(--border);text-transform:uppercase"><span>날짜</span><span style="text-align:right">실현 수익</span></div>';
+      for(var i=0;i<keys.length;i++){
+        var ds=keys[i],val=Number(dailyProfits[ds]);
+        var col=val>0?'#E52D2D':val<0?'#5B9BF8':'var(--text2)';
+        var bg=i%2===0?'rgba(255,255,255,.02)':'transparent';
+        rowsHtml+='<div style="display:grid;grid-template-columns:90px 1fr;padding:10px 16px;background:'+bg+';border-bottom:1px solid rgba(255,255,255,.04)">'+
+          '<span style="font-size:13px;color:var(--text2)">'+ds.slice(5)+'</span>'+
+          '<span style="font-family:\'DM Mono\',monospace;font-size:13px;font-weight:700;color:'+col+';text-align:right">'+(val>0?'+':'')+fmtW(val)+'</span>'+
+        '</div>';
+      }
+    }
+    return sumBanner+rowsHtml;
+  }
+
+  function render(y,m){
+    overlay.innerHTML='<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:400px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6)">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0">'+
+        '<button id="ppPrev" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px">&#8249;</button>'+
+        '<div style="font-size:14px;font-weight:700;color:var(--text)">'+y+'년 '+(m+1)+'월 수익 실현 내역</div>'+
+        '<div style="display:flex;gap:6px;align-items:center">'+
+          '<button id="ppNext" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px">&#8250;</button>'+
+          '<button id="profitPopClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>'+
+        '</div>'+
+      '</div>'+
+      '<div style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch">'+buildContent(y,m)+'</div>'+
+    '</div>';
+    overlay.querySelector('#profitPopClose').onclick=function(){ overlay.remove(); };
+    overlay.querySelector('#ppPrev').onclick=function(){ m--; if(m<0){m=11;y--;} render(y,m); };
+    overlay.querySelector('#ppNext').onclick=function(){ m++; if(m>11){m=0;y++;} render(y,m); };
+  }
+  render(yr,mn);
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) overlay.remove(); });
+}
+
+function showLoanEditPopup(){
+  var old=document.getElementById('loanEditOverlay'); if(old) old.remove();
+  var overlay=document.createElement('div');
+  overlay.id='loanEditOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)';
+
+  function loanRow(idx){
+    return '<div style="margin-bottom:12px">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:5px;letter-spacing:.2px">대출 '+(idx+1)+'. '+LOANS[idx].name+'</div>'+
+      '<input id="loanInp'+idx+'" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="0"'+
+        ' style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:\'DM Mono\',monospace;font-size:14px;font-weight:700;padding:9px 12px;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box"'+
+        ' value="'+(LOANS[idx].amt||'')+'">'+
+      '<div id="loanPrev'+idx+'" style="font-size:11px;color:var(--text3);font-family:\'DM Mono\',monospace;margin-top:3px;min-height:14px">'+
+        (LOANS[idx].amt?'₩'+LOANS[idx].amt.toLocaleString('ko-KR'):'')+
+      '</div>'+
+    '</div>';
+  }
+
+  overlay.innerHTML=
+    '<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.6)">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1">'+
+        '<div style="font-size:14px;font-weight:700;color:var(--text)">대출금 수정</div>'+
+        '<button id="loanEditClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>'+
+      '</div>'+
+      '<div style="padding:18px 16px">'+
+        /* 현재 합산 표시 */
+        '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between">'+
+          '<span style="font-size:11px;color:var(--text3);font-weight:600">현재 총 대출금</span>'+
+          '<span id="loanSumDisp" style="font-family:\'DM Mono\',monospace;font-size:17px;font-weight:800;color:var(--accent)">₩'+LOAN_TOTAL().toLocaleString('ko-KR')+'</span>'+
+        '</div>'+
+        /* 3개 입력 */
+        loanRow(0)+loanRow(1)+loanRow(2)+
+        /* 합산 미리보기 */
+        '<div style="background:rgba(200,160,106,.08);border:1px solid rgba(200,160,106,.2);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;margin-bottom:14px">'+
+          '<span style="font-size:12px;font-weight:700;color:var(--accent)">입력 합산</span>'+
+          '<span id="loanNewSum" style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:800;color:var(--accent)">₩0</span>'+
+        '</div>'+
+        '<div id="loanSaveMsg" style="font-size:12px;min-height:18px;margin-bottom:10px;text-align:center"></div>'+
+        '<div style="display:flex;gap:8px">'+
+          '<button id="loanSaveBtn" style="flex:1;background:var(--accent2);color:#0a0e1a;border:none;border-radius:10px;font-size:13px;font-weight:700;padding:11px 0;cursor:pointer">저장</button>'+
+          '<button id="loanEditClose2" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:10px;font-size:13px;font-weight:700;padding:11px 0;cursor:pointer">취소</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  /* 합산 실시간 업데이트 */
+  function updateSum(){
+    var total=0;
+    for(var i=0;i<3;i++){
+      var v=Number(overlay.querySelector('#loanInp'+i).value.replace(/[^0-9]/g,''))||0;
+      overlay.querySelector('#loanPrev'+i).textContent=v?'₩'+v.toLocaleString('ko-KR'):'';
+      total+=v;
+    }
+    overlay.querySelector('#loanNewSum').textContent='₩'+total.toLocaleString('ko-KR');
+  }
+  for(var ii=0;ii<3;ii++){
+    overlay.querySelector('#loanInp'+ii).addEventListener('input',function(){ var raw=this.value.replace(/[^0-9]/g,''); this.value=raw; updateSum(); });
+  }
+  updateSum();
+
+  /* 닫기 */
+  var closeF=function(){ overlay.remove(); };
+  overlay.querySelector('#loanEditClose').onclick=closeF;
+  overlay.querySelector('#loanEditClose2').onclick=closeF;
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeF(); });
+
+  /* 저장 */
+  overlay.querySelector('#loanSaveBtn').onclick=function(){
+    if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+    var amts=[];
+    for(var j=0;j<3;j++) amts.push(Number(overlay.querySelector('#loanInp'+j).value.replace(/[^0-9]/g,''))||0);
+    var msg=overlay.querySelector('#loanSaveMsg');
+    msg.style.color='var(--text3)'; msg.textContent='⏳ 저장 중...';
+    doPost({action:'saveMeta',key:'loanData',value:JSON.stringify(amts)},function(ok){
+      if(ok){
+        amts.forEach(function(v,i){ LOANS[i].amt=v; });
+        LOAN_FIXED=LOAN_TOTAL();
+        overlay.querySelector('#loanSumDisp').textContent='₩'+LOAN_TOTAL().toLocaleString('ko-KR');
+        msg.style.color='#22c55e'; msg.textContent='✓ 저장 완료 (합계 ₩'+LOAN_TOTAL().toLocaleString('ko-KR')+')';
+        drawKpi(getMonthEntries());
+        setTimeout(function(){ overlay.remove(); },1400);
+      } else {
+        msg.style.color='#E52D2D'; msg.textContent='❌ 저장 실패. 다시 시도하세요.';
+      }
+    });
+  };
+}
+
+function showDeltaPopup(entries, deltaRev){
+  var old=document.getElementById('deltaPopupOverlay'); if(old) old.remove();
+  var overlay=document.createElement('div');
+  overlay.id='deltaPopupOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)';
+
+  function buildRows(yr,mn){
+    var mm=padZ(mn+1),ym=yr+'-'+mm;
+    var keys=[];
+    for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(ym)===0) keys.push(k);
+    keys.sort();
+    /* 전달 마지막 기록 */
+    var prevBase=(function(){
+      var pm=mn-1,py=yr; if(pm<0){pm=11;py--;}
+      var pym2=py+'-'+padZ(pm+1),pk=[];
+      for(var k in MEM.stockData) if(MEM.stockData.hasOwnProperty(k)&&k.indexOf(pym2)===0) pk.push(k);
+      pk.sort(); return pk.length?getTotal(MEM.stockData[pk[pk.length-1]]):null;
+    })();
+    var deltas=[];
+    for(var i=0;i<keys.length;i++){
+      var curT=getTotal(MEM.stockData[keys[i]]);
+      var prevT= i===0 ? prevBase : getTotal(MEM.stockData[keys[i-1]]);
+      if(prevT===null) continue;
+      deltas.push({date:keys[i],val:curT-prevT});
+    }
+    if(!deltas.length) return '<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">이 달 기록 없음</div>';
+    var html='<div style="display:grid;grid-template-columns:90px 1fr 1fr;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.4px;padding:8px 16px;border-bottom:1px solid var(--border);text-transform:uppercase"><span>날짜</span><span style="text-align:right">전일 대비</span><span style="text-align:right">누적합계</span></div>';
+    var fwd=deltas.slice(),run=0,runArr=[];
+    for(var ri=0;ri<fwd.length;ri++){run+=fwd[ri].val;runArr.push(run);}
+    for(var ni=fwd.length-1;ni>=0;ni--){
+      var item=fwd[ni],cum=runArr[ni];
+      var dc=item.val>0?'#E52D2D':item.val<0?'#5B9BF8':'var(--text2)';
+      var rc=cum>0?'#E52D2D':cum<0?'#5B9BF8':'var(--text2)';
+      var bg=(fwd.length-1-ni)%2===0?'rgba(255,255,255,.02)':'transparent';
+      html+='<div style="display:grid;grid-template-columns:90px 1fr 1fr;padding:10px 16px;background:'+bg+';border-bottom:1px solid rgba(255,255,255,.04)"><span style="font-size:13px;color:var(--text2)">'+item.date.slice(5)+'</span><span style="font-family:\'DM Mono\',monospace;font-size:13px;font-weight:700;color:'+dc+';text-align:right">'+fmtD(item.val)+'</span><span style="font-family:\'DM Mono\',monospace;font-size:13px;font-weight:700;color:'+rc+';text-align:right">'+fmtD(cum)+'</span></div>';
+    }
+    var tot=0;for(var ti=0;ti<fwd.length;ti++) tot+=fwd[ti].val;
+    var tc=tot>0?'#E52D2D':tot<0?'#5B9BF8':'var(--text2)';
+    html+='<div style="display:grid;grid-template-columns:90px 1fr 1fr;padding:10px 16px;background:rgba(200,160,106,.08);border-top:1px solid rgba(200,160,106,.2)"><span style="font-size:12px;font-weight:700;color:var(--accent)">합계</span><span style="font-family:\'DM Mono\',monospace;font-size:13px;font-weight:800;color:'+tc+';text-align:right">'+fmtD(tot)+'</span><span></span></div>';
+    return html;
+  }
+
+  function render(yr,mn){
+    overlay.innerHTML='<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:460px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6)"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0"><button id="dpPrev" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px">&#8249;</button><div style="font-size:14px;font-weight:700;color:var(--text)">'+yr+'년 '+(mn+1)+'월 전일 대비 증감</div><div style="display:flex;gap:6px;align-items:center"><button id="dpNext" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px">&#8250;</button><button id="deltaPopupClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button></div></div><div style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch">'+buildRows(yr,mn)+'</div></div>';
+    overlay.querySelector('#deltaPopupClose').onclick=function(){overlay.remove();};
+    overlay.querySelector('#dpPrev').onclick=function(){mn--;if(mn<0){mn=11;yr--;}render(yr,mn);};
+    overlay.querySelector('#dpNext').onclick=function(){mn++;if(mn>11){mn=0;yr++;}render(yr,mn);};
+  }
+  render(dashYear,dashMonth);
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});
+}
+
+function bindDeltaTooltip(barVals, barLabs, pL, cw, n, bnn2, bpL2, bcw2, bbw2){
+  var cv=document.getElementById('cvDelta');
+  var tip=document.getElementById('deltaTooltip');
+  if(!cv) return;
+
+  var infoBox=document.getElementById('deltaBarInfo');
+  var infoDate=document.getElementById('deltaBarDate');
+  var infoAmt=document.getElementById('deltaBarAmt');
+  var hideTimer=null, hlTimer=null;
+  var hlIdx=-1;
+
+  /* 터치/클릭한 x 좌표 → 바 인덱스 */
+  function getIdx(clientX){
+    var rect=cv.getBoundingClientRect();
+    var x=(clientX-rect.left)*(cv.width/(cv.offsetWidth||1))/(window.devicePixelRatio||1);
+    var _pL=pL||6, _cw=cw||(cv.offsetWidth-12), _n=n||1;
+    var idx=Math.floor(((x-_pL)/_cw)*_n);
+    if(idx<0) idx=0; if(idx>=_n) idx=_n-1;
+    return idx;
+  }
+
+  /* 헤더 우측 정보 표시 */
+  function showInfo(idx){
+    if(!infoBox||!infoDate||!infoAmt) return;
+    var val=barVals[idx], lbl=barLabs[idx];
+    if(val===null||val===undefined){ hideInfo(); return; }
+    var fullDate=dashYear+'-'+padZ(dashMonth+1)+'-'+lbl;
+    infoDate.textContent=fullDate.slice(5)+' 실현 수익';
+    var col=val>0?'#E52D2D':val<0?'#5B9BF8':'var(--text2)';
+    infoAmt.style.color=col;
+    infoAmt.textContent=(val>0?'+':'')+fmtW(val);
+    infoBox.style.display='block';
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(hideInfo,5000);
+  }
+  function hideInfo(){
+    if(infoBox) infoBox.style.display='none';
+  }
+
+  /* 하이라이트 바 재드로잉 */
+  function highlightBar(idx){
+    if(hlIdx===idx) return;
+    hlIdx=idx;
+    /* 현재 barVals/barLabs 기반으로 전체 재드로잉 (하이라이트 포함) */
+    var r=getCtx('cvDelta'), ctx2=r.ctx, w2=r.w, h2=r.h;
+    var _pL=pL||6, _pR=6, _pT=10, _pB=26;
+    var _cw=w2-_pL-_pR, _ch=h2-_pT-_pB, _midY=_pT+_ch/2;
+    var _n=barVals.length;
+    var validBar=barVals.filter(function(v){return v!==null&&v!==0;});
+    var _bmxA=1; for(var bi=0;bi<validBar.length;bi++) if(Math.abs(validBar[bi])>_bmxA) _bmxA=Math.abs(validBar[bi]);
+    var _maxH=_ch/2*0.85, _bw=Math.max(4,_cw/_n-2);
+    var _step=Math.max(1,Math.floor(_n/8));
+    /* 0선 */
+    ctx2.strokeStyle='rgba(255,255,255,.1)';ctx2.lineWidth=1;ctx2.setLineDash([3,3]);
+    ctx2.beginPath();ctx2.moveTo(_pL,_midY);ctx2.lineTo(w2-_pR,_midY);ctx2.stroke();
+    ctx2.setLineDash([]);
+    for(var bk=0;bk<_n;bk++){
+      var bx=_pL+(bk/_n)*_cw+(_cw/_n-_bw)/2;
+      if(barVals[bk]===null||barVals[bk]===0){
+        if(bk%_step===0||bk===_n-1){ctx2.fillStyle='#5a5878';ctx2.font='9px monospace';ctx2.textAlign='center';ctx2.fillText(barLabs[bk],bx+_bw/2,h2-8);}
+        continue;
+      }
+      var _bbh=Math.max(2,(Math.abs(barVals[bk])/_bmxA)*_maxH);
+      var _up=barVals[bk]>0;
+      var isHL=(bk===idx);
+      /* 하이라이트: 밝고 테두리 강조 */
+      var _bg;
+      if(isHL){
+        _bg=ctx2.createLinearGradient(0,_up?_midY-_bbh:_midY,0,_up?_midY:_midY+_bbh);
+        if(_up){_bg.addColorStop(0,'rgba(255,100,100,1)');_bg.addColorStop(1,'rgba(255,200,100,.7)');}
+        else{_bg.addColorStop(0,'rgba(120,200,255,.7)');_bg.addColorStop(1,'rgba(91,155,248,1)');}
+        /* 글로우 */
+        ctx2.shadowColor=_up?'rgba(255,80,80,.8)':'rgba(91,155,248,.8)';
+        ctx2.shadowBlur=12;
+      } else {
+        _bg=ctx2.createLinearGradient(0,_up?_midY-_bbh:_midY,0,_up?_midY:_midY+_bbh);
+        if(_up){_bg.addColorStop(0,'rgba(229,45,45,.9)');_bg.addColorStop(1,'rgba(229,45,45,.3)');}
+        else{_bg.addColorStop(0,'rgba(91,155,248,.3)');_bg.addColorStop(1,'rgba(91,155,248,.9)');}
+        ctx2.shadowBlur=0;
+      }
+      ctx2.fillStyle=_bg;
+      if(ctx2.roundRect){ctx2.beginPath();if(_up)ctx2.roundRect(bx,_midY-_bbh,_bw,_bbh,[3,3,0,0]);else ctx2.roundRect(bx,_midY,_bw,_bbh,[0,0,3,3]);ctx2.fill();}
+      else{if(_up)ctx2.fillRect(bx,_midY-_bbh,_bw,_bbh);else ctx2.fillRect(bx,_midY,_bw,_bbh);}
+      ctx2.shadowBlur=0;
+      if(bk%_step===0||bk===_n-1){ctx2.fillStyle='#5a5878';ctx2.font='9px monospace';ctx2.textAlign='center';ctx2.fillText(barLabs[bk],bx+_bw/2,h2-8);}
+    }
+    clearTimeout(hlTimer);
+    hlTimer=setTimeout(function(){
+      hlIdx=-1;
+      var ent=getMonthEntries();
+      requestAnimationFrame(function(){ drawDeltaChart(ent); });
+    },5000);
+  }
+
+  function onTouch(clientX){
+    var idx=getIdx(clientX);
+    showInfo(idx);
+    highlightBar(idx);
+  }
+
+  /* 기존 이벤트 제거 */
+  if(cv._tooltipBound){
+    cv.removeEventListener('touchstart',cv._ttStart);
+    cv.removeEventListener('touchmove',cv._ttMove);
+    cv.removeEventListener('touchend',cv._ttEnd);
+    cv.removeEventListener('mousemove',cv._ttMouse);
+    cv.removeEventListener('mouseleave',cv._ttLeave);
+  }
+  cv._ttStart=function(e){ e.preventDefault(); onTouch(e.touches[0].clientX); };
+  cv._ttMove= function(e){ e.preventDefault(); onTouch(e.touches[0].clientX); };
+  cv._ttEnd=  function(){ /* 하이라이트/info는 5초 후 자동 해제 */ };
+  cv._ttMouse=function(e){ onTouch(e.clientX); };
+  cv._ttLeave=function(){ /* 마우스 벗어나도 5초 유지 */ };
+  cv._tooltipBound=true;
+  cv.addEventListener('touchstart',cv._ttStart,{passive:false});
+  cv.addEventListener('touchmove', cv._ttMove, {passive:false});
+  cv.addEventListener('touchend',  cv._ttEnd,  {passive:true});
+  cv.addEventListener('mousemove', cv._ttMouse);
+  cv.addEventListener('mouseleave',cv._ttLeave);
 }
 
 function drawBrokerPills(entries){
@@ -1436,91 +2465,253 @@ function drawBrokerPills(entries){
 ═══════════════════════════════════ */
 function getCtx(id){
   var cv=document.getElementById(id), ctx=cv.getContext('2d');
-  var dpr=window.devicePixelRatio||1, w=cv.offsetWidth;
-  if(!w&&cv.parentElement) w=cv.parentElement.offsetWidth;
+  var dpr=window.devicePixelRatio||1;
+  var outer=cv.parentElement; // .chart-canvas-outer
+  var w=outer?outer.offsetWidth:cv.offsetWidth;
+  if(!w&&cv.parentElement&&cv.parentElement.parentElement) w=cv.parentElement.parentElement.offsetWidth;
   if(!w) w=500;
-  var h=parseInt(cv.getAttribute('height'))||130;
+  var h=outer?outer.offsetHeight:Math.round(w*0.7);
+  if(!h) h=Math.round(w*0.7);
   cv.width=w*dpr; cv.height=h*dpr; ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
   return {ctx:ctx,w:w,h:h};
 }
 function drawTotalChart(entries){
   var r=getCtx('cvTotal'),ctx=r.ctx,w=r.w,h=r.h,type=chartTypes['total'];
-  if(entries.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
-  var tots=[],labs=[];
-  for(var i=0;i<entries.length;i++){tots.push(getTotal(entries[i][1]));labs.push(entries[i][0].slice(8));}
-  var mn=tots[0],mx=tots[0];
-  for(var j=1;j<tots.length;j++){if(tots[j]<mn)mn=tots[j];if(tots[j]>mx)mx=tots[j];}
+
+  /* ── 전체 기록 모드 ── */
+  if(totalRange==='all'){
+    var allEnt=getAllEntries();
+    if(allEnt.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+    var tots2=allEnt.map(function(e){return getTotal(e[1]);});
+    /* x축 라벨: 월 경계에서만 YYYY-MM, 아니면 DD */
+    var labs2=allEnt.map(function(e,i){
+      var ds=e[0];
+      if(i===0||ds.slice(0,7)!==allEnt[i-1][0].slice(0,7)) return ds.slice(0,7).replace('-','/');
+      return ds.slice(8);
+    });
+    var mn2=tots2[0],mx2=tots2[0];
+    for(var j2=0;j2<tots2.length;j2++){if(tots2[j2]<mn2)mn2=tots2[j2];if(tots2[j2]>mx2)mx2=tots2[j2];}
+    var pad2=Math.max((mx2-mn2)*0.15,mx2*0.03),mnA2=Math.max(0,mn2-pad2),rng2=mx2-mnA2||1;
+    var pT=16,pB=26,pL=10,pR=10,cw2=w-pL-pR,ch2=h-pT-pB;
+    var n2=tots2.length,step2=Math.max(1,Math.floor(n2/10));
+    if(type==='bar'){
+      var bw2=Math.max(2,cw2/n2-1);
+      for(var k2=0;k2<n2;k2++){
+        var x2=pL+(k2/n2)*cw2+(cw2/n2-bw2)/2;
+        var bh2=Math.max(2,((tots2[k2]-mnA2)/rng2)*ch2);
+        var g2a=ctx.createLinearGradient(0,h-pB-bh2,0,h-pB);
+        g2a.addColorStop(0,'rgba(74,222,128,.85)');g2a.addColorStop(1,'rgba(74,222,128,.22)');
+        ctx.fillStyle=g2a;
+        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x2,h-pB-bh2,bw2,bh2,[2,2,0,0]);ctx.fill();}else ctx.fillRect(x2,h-pB-bh2,bw2,bh2);
+        if(k2%step2===0||k2===n2-1){ctx.fillStyle='#5a5878';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[k2],x2+bw2/2,h-6);}
+      }
+    } else {
+      var xf2=function(i){return pL+(i/(n2-1))*cw2;};
+      var yf2=function(v){return pT+ch2-((v-mnA2)/rng2)*ch2;};
+      var gFill=ctx.createLinearGradient(0,pT,0,pT+ch2);
+      gFill.addColorStop(0,'rgba(74,222,128,.18)');gFill.addColorStop(1,'rgba(74,222,128,0)');
+      ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
+      for(var la=1;la<n2;la++) ctx.lineTo(xf2(la),yf2(tots2[la]));
+      ctx.lineTo(xf2(n2-1),h-pB);ctx.lineTo(xf2(0),h-pB);ctx.closePath();ctx.fillStyle=gFill;ctx.fill();
+      ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
+      for(var lb=1;lb<n2;lb++) ctx.lineTo(xf2(lb),yf2(tots2[lb]));
+      ctx.strokeStyle='#4ade80';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+      for(var lc=0;lc<n2;lc++){
+        ctx.beginPath();ctx.arc(xf2(lc),yf2(tots2[lc]),2.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();
+        if(lc%step2===0||lc===n2-1){ctx.fillStyle='#5a5878';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[lc],xf2(lc),h-6);}
+      }
+    }
+    return;
+  }
+
+  /* ── 이번 달 모드 (기존 로직) ── */
+  /* totalChartYear/Month가 지정되어 있으면(과거월 선택) 대시보드 현재월과 무관하게 해당 월만 그림 */
+  var tcY = totalChartYear!==null ? totalChartYear : dashYear;
+  var tcM = totalChartYear!==null ? totalChartMonth : dashMonth;
+  var monthEntries = totalChartYear!==null ? getEntriesForYM(tcY, tcM) : entries;
+  var chartData;
+  if(showAllDays){
+    var fullDays=getFullWeekdayEntriesFor(tcY, tcM);
+    chartData=fullDays.map(function(item){ return {label:item[0].slice(8), value:item[1]?getTotal(item[1]):null}; });
+  } else {
+    if(monthEntries.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+    chartData=monthEntries.map(function(item){ return {label:item[0].slice(8), value:getTotal(item[1])}; });
+  }
+
+  var tots=chartData.map(function(d){return d.value;}), labs=chartData.map(function(d){return d.label;});
+  var validTots=tots.filter(function(v){return v!==null;});
+  if(validTots.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+  var mn=validTots[0],mx=validTots[0];
+  for(var j=0;j<validTots.length;j++){if(validTots[j]<mn)mn=validTots[j];if(validTots[j]>mx)mx=validTots[j];}
   var pad=Math.max((mx-mn)*0.3,mx*0.05),mnA=Math.max(0,mn-pad),rng=mx-mnA||1;
   var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
-  var step=Math.max(1,Math.floor(tots.length/8));
+  var n=tots.length;
+  var step=Math.max(1,Math.floor(n/8));
   if(type==='bar'){
-    var bw=Math.max(6,cw/tots.length-3);
-    for(var k=0;k<tots.length;k++){
-      var x=pL+(k/tots.length)*cw+(cw/tots.length-bw)/2;
-      var bh=Math.max(3,((tots[k]-mnA)/rng)*ch);
-      var g=ctx.createLinearGradient(0,h-pB-bh,0,h-pB);
-      g.addColorStop(0,'rgba(200,160,106,.85)');g.addColorStop(1,'rgba(200,160,106,.25)');
-      ctx.fillStyle=g;
-      if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-pB-bh,bw,bh,[3,3,0,0]);ctx.fill();}else ctx.fillRect(x,h-pB-bh,bw,bh);
-      if(k%step===0||k===tots.length-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
+    var bw=Math.max(4,cw/n-3);
+    for(var k=0;k<n;k++){
+      var x=pL+(k/n)*cw+(cw/n-bw)/2;
+      if(tots[k]===null){
+        ctx.strokeStyle='rgba(90,88,120,.3)'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+        ctx.beginPath(); ctx.moveTo(x+bw/2,pT); ctx.lineTo(x+bw/2,h-pB); ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        var bh=Math.max(3,((tots[k]-mnA)/rng)*ch);
+        var g=ctx.createLinearGradient(0,h-pB-bh,0,h-pB);
+        g.addColorStop(0,'rgba(74,222,128,.85)');g.addColorStop(1,'rgba(74,222,128,.22)');
+        ctx.fillStyle=g;
+        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-pB-bh,bw,bh,[3,3,0,0]);ctx.fill();}else ctx.fillRect(x,h-pB-bh,bw,bh);
+      }
+      if(k%step===0||k===n-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
     }
   } else {
-    var xf=function(i){return pL+(i/(tots.length-1))*cw;};
+    var xf=function(i){return pL+(i/(n-1||1))*cw;};
     var yf=function(v){return pT+ch-((v-mnA)/rng)*ch;};
-    var g2=ctx.createLinearGradient(0,pT,0,pT+ch);
-    g2.addColorStop(0,'rgba(200,160,106,.22)');g2.addColorStop(1,'rgba(200,160,106,0)');
-    ctx.beginPath();ctx.moveTo(xf(0),yf(tots[0]));
-    for(var l=1;l<tots.length;l++) ctx.lineTo(xf(l),yf(tots[l]));
-    ctx.lineTo(xf(tots.length-1),h-pB);ctx.lineTo(xf(0),h-pB);ctx.closePath();ctx.fillStyle=g2;ctx.fill();
-    ctx.beginPath();ctx.moveTo(xf(0),yf(tots[0]));
-    for(var m=1;m<tots.length;m++) ctx.lineTo(xf(m),yf(tots[m]));
-    ctx.strokeStyle='#c8a06a';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
-    for(var n=0;n<tots.length;n++){
-      ctx.beginPath();ctx.arc(xf(n),yf(tots[n]),3.5,0,Math.PI*2);ctx.fillStyle='#c8a06a';ctx.fill();
-      if(n%step===0||n===tots.length-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[n],xf(n),h-8);}
+    var firstValid=null;
+    for(var fi=0;fi<n;fi++){if(tots[fi]!==null){firstValid=fi;break;}}
+    if(firstValid!==null){
+      var g2=ctx.createLinearGradient(0,pT,0,pT+ch);
+      g2.addColorStop(0,'rgba(74,222,128,.18)');g2.addColorStop(1,'rgba(74,222,128,0)');
+      ctx.beginPath();
+      var started=false;
+      for(var l=0;l<n;l++){
+        if(tots[l]===null) continue;
+        if(!started){ctx.moveTo(xf(l),yf(tots[l]));started=true;}else ctx.lineTo(xf(l),yf(tots[l]));
+      }
+      var lastValid=null; for(var lv=n-1;lv>=0;lv--){if(tots[lv]!==null){lastValid=lv;break;}}
+      ctx.lineTo(xf(lastValid),h-pB);ctx.lineTo(xf(firstValid),h-pB);ctx.closePath();ctx.fillStyle=g2;ctx.fill();
+      ctx.beginPath();started=false;
+      for(var m=0;m<n;m++){
+        if(tots[m]===null){started=false;continue;}
+        if(!started){ctx.moveTo(xf(m),yf(tots[m]));started=true;}else ctx.lineTo(xf(m),yf(tots[m]));
+      }
+      ctx.strokeStyle='#4ade80';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+      for(var nn=0;nn<n;nn++){
+        if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),3.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();}
+        if(n===1||(nn%step===0||nn===n-1)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
+      }
     }
   }
 }
 function drawDeltaChart(entries){
-  var r=getCtx('cvDelta'),ctx=r.ctx,w=r.w,h=r.h,type=chartTypes['delta'];
+  var r=getCtx('cvDelta'),ctx=r.ctx,w=r.w,h=r.h;
   document.getElementById('dleg').innerHTML='';
-  if(entries.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('2일 이상 데이터 필요',w/2,h/2);return;}
-  var deltas=[],dlabs=[];
-  for(var i=1;i<entries.length;i++){deltas.push(getTotal(entries[i][1])-getTotal(entries[i-1][1]));dlabs.push(entries[i][0].slice(8));}
-  var mxA=1;for(var j=0;j<deltas.length;j++) if(Math.abs(deltas[j])>mxA) mxA=Math.abs(deltas[j]);
-  var pT=10,pB=24,pL=6,pR=6,cw=w-pL-pR,ch=h-pT-pB,midY=pT+ch/2;
-  var maxBarH=ch/2*0.85, step=Math.max(1,Math.floor(deltas.length/8));
-  ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pL,midY);ctx.lineTo(w-pR,midY);ctx.stroke();
-  var upC='rgba(248,113,113,.85)', dnC='rgba(96,165,250,.85)';
-  if(type==='bar'){
-    var bw=Math.max(6,cw/deltas.length-2);
-    for(var k=0;k<deltas.length;k++){
-      var x=pL+(k/deltas.length)*cw+(cw/deltas.length-bw)/2;
-      var bh=Math.max(2,(Math.abs(deltas[k])/mxA)*maxBarH);
-      var isUp=deltas[k]>=0;
-      ctx.fillStyle=isUp?upC:dnC;
-      if(ctx.roundRect){ctx.beginPath();if(isUp)ctx.roundRect(x,midY-bh,bw,bh,[3,3,0,0]);else ctx.roundRect(x,midY,bw,bh,[0,0,3,3]);ctx.fill();}
-      else{if(isUp)ctx.fillRect(x,midY-bh,bw,bh);else ctx.fillRect(x,midY,bw,bh);}
-      if(k%step===0||k===deltas.length-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(dlabs[k],x+bw/2,h-6);}
+  var mm=padZ(dashMonth+1),ym=dashYear+'-'+mm;
+  var profitKeys=[];
+  for(var k in dailyProfits){
+    if(dailyProfits.hasOwnProperty(k)&&k.indexOf(ym)===0&&Number(dailyProfits[k])!==0) profitKeys.push(k);
+  }
+  profitKeys.sort();
+  var chartVals,chartLabs;
+  if(showAllDays){
+    var fullDays=getMonthWeekdays(dashYear,dashMonth);
+    var running=0; chartVals=[]; chartLabs=[];
+    for(var fi=0;fi<fullDays.length;fi++){
+      var fd=fullDays[fi]; chartLabs.push(fd.slice(8));
+      if(dailyProfits[fd]&&Number(dailyProfits[fd])!==0){ running+=Number(dailyProfits[fd]); chartVals.push(running); }
+      else { chartVals.push(profitKeys.length&&fd<=profitKeys[profitKeys.length-1]?running:null); }
     }
   } else {
-    var xf=function(i){return pL+(i/(deltas.length-1||1))*cw;};
-    var yf=function(v){return midY-((v)/mxA)*maxBarH;};
-    ctx.beginPath();ctx.moveTo(xf(0),midY);
-    for(var l=0;l<deltas.length;l++) ctx.lineTo(xf(l),yf(deltas[l]));
-    ctx.lineTo(xf(deltas.length-1),midY);ctx.closePath();ctx.fillStyle='rgba(200,160,106,.08)';ctx.fill();
-    ctx.beginPath();ctx.moveTo(xf(0),yf(deltas[0]));
-    for(var l2=1;l2<deltas.length;l2++) ctx.lineTo(xf(l2),yf(deltas[l2]));
-    ctx.strokeStyle='rgba(200,160,106,.75)';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
-    for(var m=0;m<deltas.length;m++){
-      ctx.beginPath();ctx.arc(xf(m),yf(deltas[m]),3.5,0,Math.PI*2);
-      ctx.fillStyle=deltas[m]>=0?'#f87171':'#60a5fa';ctx.fill();
-      if(m%step===0||m===deltas.length-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(dlabs[m],xf(m),h-6);}
+    if(!profitKeys.length){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+    chartVals=[]; chartLabs=[]; var cum=0;
+    for(var pi=0;pi<profitKeys.length;pi++){ cum+=Number(dailyProfits[profitKeys[pi]]); chartVals.push(cum); chartLabs.push(profitKeys[pi].slice(8)); }
+  }
+  var validVals=chartVals.filter(function(v){return v!==null;});
+  if(!validVals.length){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+
+  /* ── 당일 막대 모드 ── */
+  if(profitBarMode){
+    /* 일별 원금액 배열 (누적 아님) */
+    var barVals=[], barLabs=[];
+    if(showAllDays){
+      var fullDays2=getMonthWeekdays(dashYear,dashMonth);
+      for(var bi2=0;bi2<fullDays2.length;bi2++){
+        var fd2=fullDays2[bi2];
+        barLabs.push(fd2.slice(8));
+        barVals.push(dailyProfits[fd2]?Number(dailyProfits[fd2]):null);
+      }
+    } else {
+      for(var bpi=0;bpi<profitKeys.length;bpi++){
+        barVals.push(Number(dailyProfits[profitKeys[bpi]]));
+        barLabs.push(profitKeys[bpi].slice(8));
+      }
+    }
+    var validBar=barVals.filter(function(v){return v!==null&&v!==0;});
+    var bmxA=1; for(var bj=0;bj<validBar.length;bj++) if(Math.abs(validBar[bj])>bmxA) bmxA=Math.abs(validBar[bj]);
+    var bpT=10,bpB=26,bpL=6,bpR=6,bcw=w-bpL-bpR,bch=h-bpT-bpB,bmidY=bpT+bch/2;
+    var bmaxH=bch/2*0.85, bnn=barVals.length, bstep=Math.max(1,Math.floor(bnn/8));
+    ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(bpL,bmidY);ctx.lineTo(w-bpR,bmidY);ctx.stroke();
+    ctx.setLineDash([]);
+    var bbw=Math.max(4,bcw/bnn-2);
+    for(var bk=0;bk<bnn;bk++){
+      var bx=bpL+(bk/bnn)*bcw+(bcw/bnn-bbw)/2;
+      if(barVals[bk]===null||barVals[bk]===0){
+        if(bk%bstep===0||bk===bnn-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+        continue;
+      }
+      var bbh=Math.max(2,(Math.abs(barVals[bk])/bmxA)*bmaxH);
+      var bisUp=barVals[bk]>0;
+      var bg2=ctx.createLinearGradient(0,bisUp?bmidY-bbh:bmidY,0,bisUp?bmidY:bmidY+bbh);
+      if(bisUp){bg2.addColorStop(0,'rgba(229,45,45,.9)');bg2.addColorStop(1,'rgba(229,45,45,.3)');}
+      else{bg2.addColorStop(0,'rgba(91,155,248,.3)');bg2.addColorStop(1,'rgba(91,155,248,.9)');}
+      ctx.fillStyle=bg2;
+      if(ctx.roundRect){
+        ctx.beginPath();
+        if(bisUp) ctx.roundRect(bx,bmidY-bbh,bbw,bbh,[3,3,0,0]);
+        else ctx.roundRect(bx,bmidY,bbw,bbh,[0,0,3,3]);
+        ctx.fill();
+      } else {
+        if(bisUp) ctx.fillRect(bx,bmidY-bbh,bbw,bbh);
+        else ctx.fillRect(bx,bmidY,bbw,bbh);
+      }
+      if(bk%bstep===0||bk===bnn-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+    }
+    document.getElementById('dleg').innerHTML=
+      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:2px;background:#E52D2D"></div>당일 수익 +</div>'+
+      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:2px;background:#5B9BF8"></div>당일 수익 -</div>';
+    /* 바 툴팁 */
+    bindDeltaTooltip(barVals, barLabs, bpL, bcw, bnn);
+    return;
+  }
+  var mn=validVals[0],mx=validVals[0];
+  for(var j=0;j<validVals.length;j++){if(validVals[j]<mn)mn=validVals[j];if(validVals[j]>mx)mx=validVals[j];}
+  mn=Math.min(mn,0); mx=Math.max(mx,0);
+  var pad=Math.max((mx-mn)*0.25,Math.abs(mx||mn)*0.05||1000);
+  var mnA=mn-pad,mxA=mx+pad,rng=mxA-mnA||1;
+  var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
+  var n=chartVals.length, step=Math.max(1,Math.floor(n/8));
+  var zeroY=pT+ch-((0-mnA)/rng)*ch;
+  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(pL,zeroY);ctx.lineTo(w-pR,zeroY);ctx.stroke();
+  ctx.setLineDash([]);
+  var xf=function(i){return pL+(i/(n-1||1))*cw;};
+  var yf=function(v){return pT+ch-((v-mnA)/rng)*ch;};
+  var firstV=null,lastV=null;
+  for(var fv=0;fv<n;fv++){if(chartVals[fv]!==null){firstV=fv;break;}}
+  for(var lv=n-1;lv>=0;lv--){if(chartVals[lv]!==null){lastV=lv;break;}}
+  if(firstV!==null){
+    var gUp=ctx.createLinearGradient(0,pT,0,zeroY);
+    gUp.addColorStop(0,'rgba(229,45,45,.18)');gUp.addColorStop(1,'rgba(229,45,45,0)');
+    ctx.beginPath();var st=false;
+    for(var l=0;l<n;l++){if(chartVals[l]===null){st=false;continue;}if(!st){ctx.moveTo(xf(l),yf(chartVals[l]));st=true;}else ctx.lineTo(xf(l),yf(chartVals[l]));}
+    ctx.lineTo(xf(lastV),zeroY);ctx.lineTo(xf(firstV),zeroY);ctx.closePath();ctx.fillStyle=gUp;ctx.fill();
+    var gDn=ctx.createLinearGradient(0,zeroY,0,pT+ch);
+    gDn.addColorStop(0,'rgba(91,155,248,0)');gDn.addColorStop(1,'rgba(91,155,248,.18)');
+    ctx.beginPath();st=false;
+    for(var l2=0;l2<n;l2++){if(chartVals[l2]===null){st=false;continue;}if(!st){ctx.moveTo(xf(l2),yf(chartVals[l2]));st=true;}else ctx.lineTo(xf(l2),yf(chartVals[l2]));}
+    ctx.lineTo(xf(lastV),zeroY);ctx.lineTo(xf(firstV),zeroY);ctx.closePath();ctx.fillStyle=gDn;ctx.fill();
+    ctx.beginPath();st=false;
+    for(var m=0;m<n;m++){if(chartVals[m]===null){st=false;continue;}if(!st){ctx.moveTo(xf(m),yf(chartVals[m]));st=true;}else ctx.lineTo(xf(m),yf(chartVals[m]));}
+    ctx.strokeStyle='rgba(74,222,128,.85)';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+    for(var nn2=0;nn2<n;nn2++){
+      if(chartVals[nn2]!==null){var col=chartVals[nn2]>=0?'#E52D2D':'#5B9BF8';ctx.beginPath();ctx.arc(xf(nn2),yf(chartVals[nn2]),3.5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();}
+      if(nn2%step===0||nn2===n-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(chartLabs[nn2],xf(nn2),h-8);}
     }
   }
   document.getElementById('dleg').innerHTML=
-    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:rgba(248,113,113,.85)"></div>증가</div>'+
-    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:rgba(96,165,250,.85)"></div>감소</div>';
+    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:#E52D2D"></div>누적 수익 +</div>'+
+    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:#5B9BF8"></div>누적 수익 -</div>';
 }
 
 function drawAccTable(entries){
@@ -1540,8 +2731,7 @@ function drawAccTable(entries){
       var val=last.values&&last.values[idx2]!==undefined&&last.values[idx2]!==''?Number(last.values[idx2])||0:0;
       var pval=prev&&prev.values&&prev.values[idx2]!==undefined&&prev.values[idx2]!==''?Number(prev.values[idx2])||0:val;
       var delta=val-pval,pct2=(total?(val/total*100).toFixed(1):'0.0'),bw2=(val/Math.max(total,1)*100).toFixed(1);
-      html+='<tr><td><div style="display:flex;align-items:center;gap:6px;padding-left:14px"><span style="font-size:12px;color:var(--text2)">'+(names[idx2]||('계좌'+(idx2+1)))+'</span>'+
-        '<div class="bar-wrap"><div class="bar-fill" style="width:'+bw2+'%;background:'+COLORS[idx2]+'"></div></div></div></td>'+
+      html+='<tr><td><span style="font-size:14px;color:var(--text2);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:140px">'+(names[idx2]||('계좌'+(idx2+1)))+'</span></td>'+
         '<td>'+fmtW(val)+'</td><td class="'+clsN(delta)+'">'+fmtD(delta)+'</td><td style="color:var(--text3)">'+pct2+'%</td></tr>';
     }
   }
@@ -1561,7 +2751,7 @@ function renderHist(){
   var c=document.getElementById('histList');
   if(!entries.length){c.innerHTML='<div class="empty">📭<br>아직 기록이 없습니다.<br>왼쪽에서 날짜를 선택하고 저장하세요.</div>';return;}
   var names=MEM.stockNames,html='';
-  var bclrs={ki:'#f59e0b',to:'#60a5fa',ko:'#34d399'};
+  var bclrs={ki:'#f59e0b',to:'#5B9BF8',ko:'#34d399'};
   for(var ei=0;ei<entries.length;ei++){
     var date=entries[ei][0],entry=entries[ei][1],total=getTotal(entry);
     var n=(entry.names&&entry.names.length===N)?entry.names:names;
@@ -1631,12 +2821,47 @@ function mobGo(tab){
   window.scrollTo(0,0);
 }
 function initResponsive(){
-  if(isMobile()) mobGo('input');
+  if(isMobile()) mobGo('dashboard');
+  handleOrientation();
 }
-window.addEventListener('resize',function(){
+
+function handleOrientation(){
+  var w=window.innerWidth, h=window.innerHeight;
+  var isLandMob = w <= 1024 && w > h;
+  var left=document.querySelector('.left');
+  var right=document.querySelector('.right');
+  var layout=document.querySelector('.layout');
+  if(isLandMob){
+    if(layout) layout.style.gridTemplateColumns='1fr';
+    left.style.display='none';
+    right.style.display='block';
+    right.style.width='100%';
+    right.style.minWidth='0';
+    right.style.maxWidth='100%';
+  } else if(w <= 768){
+    if(layout) layout.style.gridTemplateColumns='';
+    left.style.display='';
+    right.style.display='';
+    right.style.width='';
+    right.style.minWidth='';
+    right.style.maxWidth='';
+  } else {
+    if(layout) layout.style.gridTemplateColumns='';
+    left.style.display='';
+    right.style.display='';
+    right.style.width='';
+    right.style.minWidth='';
+    right.style.maxWidth='';
+  }
+  var ent=getMonthEntries();
+  requestAnimationFrame(function(){ drawTotalChart(ent); drawDeltaChart(ent); });
+}
+
+window.addEventListener('resize', function(){
+  handleOrientation();
   if(!isMobile()){ document.querySelector('.left').classList.remove('mob-active'); document.querySelector('.right').classList.remove('mob-active'); }
-  else initResponsive();
 });
+window.addEventListener('orientationchange', function(){ setTimeout(handleOrientation, 350); });
 
 /* ═══════════════════════════════════
    초기화
@@ -1675,7 +2900,8 @@ function buildPCal(){
 function selectProfitDate(ds){
   profitSelectedDate=ds; buildPCal();
   var lbl=document.getElementById('profitDateLbl'); if(lbl) lbl.textContent=fmtDate(ds);
-  var pi=document.getElementById('profitInput'); if(pi) pi.value=dailyProfits[ds]?Number(dailyProfits[ds]).toLocaleString('ko-KR'): '';
+  var pi=document.getElementById('profitInput');
+  if(pi){ var pv=dailyProfits[ds]?Number(dailyProfits[ds]):0; pi.value=pv?pv.toLocaleString('ko-KR'):''; }
 }
 
 
@@ -1739,11 +2965,135 @@ function applyBulk(){
 }
 
 /* ═══ 일간 수익 저장 ═══ */
+/* ═══ 추가 예수금 ═══ */
+var depositLogs = {};   /* { 'YYYY-MM-DD': {amt:number, type:'in'|'out'} } */
+var depCalYear=0, depCalMonth=0, depSelectedDate='';
+
+function depCalMove(d){
+  depCalMonth+=d;
+  if(depCalMonth>11){depCalMonth=0;depCalYear++;}
+  if(depCalMonth<0){depCalMonth=11;depCalYear--;}
+  buildDepCal();
+}
+
+function buildDepCal(){
+  var y=depCalYear, m=depCalMonth, mm=padZ(m+1);
+  document.getElementById('depCalMonth').textContent=y+'년 '+(m+1)+'월';
+  var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  var td=todayStr();
+  var html='<div class="ch">일</div><div class="ch">월</div><div class="ch">화</div><div class="ch">수</div><div class="ch">목</div><div class="ch">금</div><div class="ch">토</div>';
+  for(var i=0;i<first;i++) html+='<div></div>';
+  for(var d2=1;d2<=days;d2++){
+    var ds=y+'-'+mm+'-'+padZ(d2);
+    var cls='dd';
+    if(ds===depSelectedDate) cls+=' dsel';
+    else if(ds===td) cls+=' dtoday';
+    var hasDep=depositLogs[ds]?'●':'';
+    html+='<div class="'+cls+'" onclick="depSelectDate(\''+ds+'\')" style="position:relative">'+d2+(hasDep?'<span style="position:absolute;bottom:1px;right:1px;font-size:6px;color:#22c55e">●</span>':'')+'</div>';
+  }
+  document.getElementById('depCalGrid').innerHTML=html;
+}
+
+function depSelectDate(ds){
+  depSelectedDate=ds;
+  document.getElementById('depDateLbl').textContent=fmtDate(ds);
+  /* 기존 입력값 있으면 채워주기 */
+  var inp=document.getElementById('depInput');
+  if(depositLogs[ds]) inp.value=Math.abs(depositLogs[ds].amt).toLocaleString('ko-KR');
+  else inp.value='';
+  buildDepCal();
+}
+
+function saveDeposit(type){
+  if(!depSelectedDate){ alert('달력에서 날짜를 선택하세요.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+  var raw=getRaw('depInput');
+  if(!raw||raw===0){ alert('금액을 입력하세요.'); return; }
+  var amt=Number(raw);
+  depositLogs[depSelectedDate]={amt:amt, type:type};
+  var msg=document.getElementById('depMsg');
+  msg.style.color='var(--text3)'; msg.textContent='⏳ 저장 중...';
+  showLoader('예수금 Sheets 저장 중...');
+  doPost({action:'saveMeta',key:'depositLogs',value:JSON.stringify(depositLogs)},function(ok){
+    hideLoader();
+    if(ok){
+      msg.style.color='#22c55e';
+      msg.textContent='✓ '+(type==='in'?'입금':'출금')+' '+fmtW(amt)+' 저장 완료!';
+      renderDepositCard();
+      buildDepCal();
+    } else {
+      msg.style.color='#E52D2D'; msg.textContent='❌ 저장 실패';
+    }
+    setTimeout(function(){ msg.textContent=''; },3000);
+  });
+}
+
+function renderDepositCard(){
+  var total=0, inCnt=0, outCnt=0;
+  for(var k in depositLogs){
+    if(!depositLogs.hasOwnProperty(k)) continue;
+    var log=depositLogs[k];
+    if(log.type==='in'){ total+=log.amt; inCnt++; }
+    else { total-=log.amt; outCnt++; }
+  }
+  var col=total>0?'#22c55e':total<0?'#E52D2D':'var(--text)';
+  var el=document.getElementById('depTotalDisp');
+  var sub=document.getElementById('depSubDisp');
+  if(el){ el.textContent=(total>=0?'':'-')+fmtW(Math.abs(total)); el.style.color=col; }
+  if(sub) sub.textContent='입금 '+inCnt+'건 / 출금 '+outCnt+'건';
+}
+
+function showDepositPopup(){
+  var old=document.getElementById('depPopupOverlay'); if(old) old.remove();
+  var keys=Object.keys(depositLogs).sort().reverse();
+  var total=0, inSum=0, outSum=0;
+  for(var k in depositLogs){
+    if(!depositLogs.hasOwnProperty(k)) continue;
+    if(depositLogs[k].type==='in'){ inSum+=depositLogs[k].amt; total+=depositLogs[k].amt; }
+    else { outSum+=depositLogs[k].amt; total-=depositLogs[k].amt; }
+  }
+  var rowsHtml='';
+  if(!keys.length){
+    rowsHtml='<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">내역 없음</div>';
+  } else {
+    rowsHtml='<div style="display:grid;grid-template-columns:90px 60px 1fr;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.4px;padding:8px 16px;border-bottom:1px solid var(--border);text-transform:uppercase"><span>날짜</span><span>구분</span><span style="text-align:right">금액</span></div>';
+    for(var i=0;i<keys.length;i++){
+      var ds=keys[i], log=depositLogs[ds];
+      var isIn=log.type==='in';
+      var col2=isIn?'#22c55e':'#E52D2D';
+      var bg=i%2===0?'rgba(255,255,255,.02)':'transparent';
+      rowsHtml+='<div style="display:grid;grid-template-columns:90px 60px 1fr;padding:9px 16px;background:'+bg+';border-bottom:1px solid rgba(255,255,255,.04)">'+
+        '<span style="font-size:12px;color:var(--text2)">'+ds.slice(5)+'</span>'+
+        '<span style="font-size:12px;font-weight:700;color:'+col2+'">'+( isIn?'입금':'출금')+'</span>'+
+        '<span style="font-family:\'DM Mono\',monospace;font-size:13px;font-weight:700;color:'+col2+';text-align:right">'+(isIn?'+':'-')+fmtW(log.amt)+'</span>'+
+      '</div>';
+    }
+    var tcol=total>0?'#22c55e':total<0?'#E52D2D':'var(--text2)';
+    rowsHtml+='<div style="padding:10px 16px;background:rgba(200,160,106,.08);border-top:1px solid rgba(200,160,106,.2)">'+
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text3)">총 입금</span><span style="font-family:\'DM Mono\',monospace;font-size:12px;color:#22c55e">+'+fmtW(inSum)+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:11px;color:var(--text3)">총 출금</span><span style="font-family:\'DM Mono\',monospace;font-size:12px;color:#E52D2D">-'+fmtW(outSum)+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px"><span style="font-size:12px;font-weight:700;color:var(--accent)">순 잔액</span><span style="font-family:\'DM Mono\',monospace;font-size:14px;font-weight:800;color:'+tcol+'">'+(total>=0?'':'-')+fmtW(Math.abs(total))+'</span></div>'+
+    '</div>';
+  }
+  var overlay=document.createElement('div');
+  overlay.id='depPopupOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)';
+  overlay.innerHTML='<div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:460px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6)">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0">'+
+      '<div style="font-size:14px;font-weight:700;color:var(--text)">추가 예수금 투입 내역</div>'+
+      '<button id="depPopClose" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">✕</button>'+
+    '</div>'+
+    '<div style="overflow-y:auto;flex:1">'+rowsHtml+'</div></div>';
+  document.body.appendChild(overlay);
+  overlay.querySelector('#depPopClose').onclick=function(){ overlay.remove(); };
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) overlay.remove(); });
+}
+
 function saveDailyProfit(){
   if(!profitSelectedDate){ alert('미니 달력에서 날짜를 선택하세요.'); return; }
   if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
-  var raw=getRaw('profitInput');
-  if(raw==='' || raw===0){ alert('수익 금액을 입력하세요.'); return; }
+  var raw=getRawSigned('profitInput');
+  if(raw===''||raw===null){ alert('수익 금액을 입력하세요.'); return; }
   dailyProfits[profitSelectedDate]=Number(raw);
   var msg=document.getElementById('profitMsg');
   msg.textContent='⏳ 저장 중...';
@@ -1754,13 +3104,52 @@ function saveDailyProfit(){
     setTimeout(function(){ msg.textContent=''; },3000);
     buildCal(); buildPCal();
     drawKpi(getMonthEntries());
-    if(ok) setTimeout(function(){ pullFromSheets(); },2000);
+    drawDeltaChart(getMonthEntries());
+    /* pull 하지 않음 — 저장 직후 pull이 데이터를 덮어쓸 수 있음 */
+  });
+}
+
+function clearDailyProfit(){
+  if(!profitSelectedDate){ alert('미니 달력에서 날짜를 선택하세요.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+  dailyProfits[profitSelectedDate]=0;
+  var pi=document.getElementById('profitInput'); if(pi) pi.value='';
+  var msg=document.getElementById('profitMsg');
+  msg.textContent='⏳ 초기화 중...';
+  showLoader('일간 수익 초기화 중...');
+  doPost({action:'saveMeta',key:'dailyProfits',value:JSON.stringify(dailyProfits)},function(ok){
+    hideLoader();
+    msg.textContent=ok?'✓ '+fmtDate(profitSelectedDate)+' 수익 0으로 초기화 완료!':'❌ 저장 실패';
+    setTimeout(function(){ msg.textContent=''; },3000);
+    buildCal(); buildPCal();
+    drawKpi(getMonthEntries());
+    drawDeltaChart(getMonthEntries());
   });
 }
 
 
 /* ═══ 테마 / 밝기 ═══ */
 var isLightMode = false;
+var currentColorTheme = 'default';
+
+var COLOR_THEMES = ['default','navy','forest','crimson','arctic','sunset'];
+
+function applyColorTheme(theme){
+  /* 기존 테마 클래스 모두 제거 */
+  COLOR_THEMES.forEach(function(t){ document.body.classList.remove('theme-'+t); });
+  currentColorTheme = theme;
+  if(theme !== 'default') document.body.classList.add('theme-'+theme);
+  /* 버튼 활성 상태 */
+  COLOR_THEMES.forEach(function(t){
+    var btn=document.getElementById('ctb-'+t);
+    if(btn) btn.classList.toggle('active', t===theme);
+  });
+  try{ localStorage.setItem('colorTheme', theme); }catch(e){}
+  /* 차트 재렌더 */
+  var ent=getMonthEntries();
+  requestAnimationFrame(function(){ drawTotalChart(ent); drawDeltaChart(ent); });
+}
+
 function applyTheme(mode){
   isLightMode = (mode==='light');
   if(isLightMode) document.body.classList.add('light-mode');
@@ -1781,6 +3170,7 @@ function applyBrightness(val){
 }
 function loadTheme(){
   try{
+    var ct=localStorage.getItem('colorTheme'); if(ct) applyColorTheme(ct);
     var t=localStorage.getItem('themeMode'); if(t==='light') applyTheme('light');
     var b=localStorage.getItem('brightness');
     if(b){ document.documentElement.style.filter='brightness('+b+'%)';
@@ -1791,15 +3181,45 @@ function loadTheme(){
 
 /* ═══ 전체 일자 차트 ═══ */
 var showAllDays = false;
+var profitBarMode = true;
 var KR_HOLIDAYS = {
-  '2025-01-01':1,'2025-01-28':1,'2025-01-29':1,'2025-01-30':1,
-  '2025-03-01':1,'2025-05-05':1,'2025-05-06':1,'2025-06-06':1,
-  '2025-08-15':1,'2025-10-03':1,'2025-10-06':1,'2025-10-07':1,'2025-10-08':1,
-  '2025-10-09':1,'2025-12-25':1,
-  '2026-01-01':1,'2026-01-28':1,'2026-01-29':1,'2026-01-30':1,
-  '2026-03-01':1,'2026-05-05':1,'2026-06-06':1,
-  '2026-08-15':1,'2026-09-24':1,'2026-09-25':1,'2026-09-26':1,
-  '2026-10-03':1,'2026-10-09':1,'2026-12-25':1
+  /* ── 2025 ── */
+  '2025-01-01':1,                          /* 신정 */
+  '2025-01-28':1,'2025-01-29':1,'2025-01-30':1, /* 설날 연휴 */
+  '2025-03-01':1,                          /* 삼일절 */
+  '2025-05-05':1,'2025-05-06':1,           /* 어린이날·대체 */
+  '2025-05-05':1,                          /* 석가탄신일(5/5 겹침→5/6 대체는 위에서 처리) */
+  '2025-06-06':1,                          /* 현충일 */
+  '2025-08-15':1,                          /* 광복절 */
+  '2025-10-03':1,                          /* 개천절 */
+  '2025-10-06':1,'2025-10-07':1,'2025-10-08':1, /* 추석 연휴 */
+  '2025-10-09':1,                          /* 한글날 */
+  '2025-12-25':1,                          /* 성탄절 */
+  /* ── 2026 ── */
+  '2026-01-01':1,                          /* 신정 */
+  '2026-01-28':1,'2026-01-29':1,'2026-01-30':1, /* 설날 연휴 */
+  '2026-03-01':1,                          /* 삼일절(일요일→3/2 대체) */
+  '2026-03-02':1,                          /* 삼일절 대체공휴일 */
+  '2026-05-05':1,                          /* 어린이날 */
+  '2026-05-24':1,                          /* 석가탄신일 */
+  '2026-06-06':1,                          /* 현충일 */
+  '2026-08-15':1,                          /* 광복절 */
+  '2026-09-24':1,'2026-09-25':1,'2026-09-26':1, /* 추석 연휴 */
+  '2026-10-03':1,                          /* 개천절 */
+  '2026-10-09':1,                          /* 한글날 */
+  '2026-12-25':1,                          /* 성탄절 */
+  /* ── 2027 ── */
+  '2027-01-01':1,                          /* 신정 */
+  '2027-02-08':1,'2027-02-09':1,'2027-02-10':1, /* 설날 연휴 */
+  '2027-03-01':1,                          /* 삼일절 */
+  '2027-05-05':1,                          /* 어린이날 */
+  '2027-05-13':1,                          /* 석가탄신일 */
+  '2027-06-06':1,                          /* 현충일 */
+  '2027-08-15':1,                          /* 광복절 */
+  '2027-09-14':1,'2027-09-15':1,'2027-09-16':1, /* 추석 연휴 */
+  '2027-10-03':1,                          /* 개천절 */
+  '2027-10-09':1,                          /* 한글날 */
+  '2027-12-25':1                           /* 성탄절 */
 };
 function isKrHoliday(ds){ return !!KR_HOLIDAYS[ds]; }
 function getMonthWeekdays(year,month){
@@ -1825,12 +3245,119 @@ function toggleAllDays(){
   requestAnimationFrame(function(){ drawTotalChart(ent); drawDeltaChart(ent); });
 }
 
+function toggleDeltaBar(btn){
+  profitBarMode=!profitBarMode;
+  if(profitBarMode) btn.classList.add('on'); else btn.classList.remove('on');
+  var ent=getMonthEntries();
+  requestAnimationFrame(function(){ drawDeltaChart(ent); });
+}
+
+/* 전체 일자 모드: 지정된 연/월 평일 전체 날짜 배열 생성 (데이터 없으면 null) */
+function getFullWeekdayEntriesFor(y,m){
+  var days=getMonthWeekdays(y,m);
+  var result=[];
+  for(var i=0;i<days.length;i++){
+    var ds=days[i];
+    result.push([ds, MEM.stockData[ds]||null]);
+  }
+  return result;
+}
+function getFullWeekdayEntries(){
+  return getFullWeekdayEntriesFor(dashYear,dashMonth);
+}
+
+/* ═══ 금액 감추기 ═══ */
+var _hideAmtTimer = null;
+var _hideAmtActive = false;
+
+function fakeNum(n){
+  /* n과 비슷한 자릿수의 랜덤 숫자 반환 */
+  if(typeof n !== 'number' || isNaN(n)) return n;
+  var digits = String(Math.abs(Math.round(n))).length;
+  var min = Math.pow(10, digits-1);
+  var max = Math.pow(10, digits) - 1;
+  var rand = Math.floor(Math.random()*(max-min+1))+min;
+  return (n < 0 ? -1 : 1) * rand;
+}
+
+function scrambleText(el){
+  /* 금액처럼 생긴 텍스트를 랜덤으로 바꾸기 */
+  var text = el.textContent;
+  /* ₩123,456,789 형태의 숫자 치환 */
+  el.textContent = text.replace(/([-+]?)₩([\d,]+)/g, function(match, sign, numStr){
+    var n = parseInt(numStr.replace(/,/g,''), 10);
+    var fake = fakeNum(n);
+    return sign + '₩' + Math.abs(fake).toLocaleString('ko-KR');
+  }).replace(/([-+]?)([\d]{3,}(?:,[\d]{3})+)/g, function(match, sign, numStr){
+    var n = parseInt(numStr.replace(/,/g,''), 10);
+    var fake = fakeNum(n);
+    return sign + Math.abs(fake).toLocaleString('ko-KR');
+  });
+}
+
+function applyScramble(el, originals){
+  var nodes = el.querySelectorAll(
+    '.kpi-val, .kpi-sub, .bpill-val, .bpill-delta, .tbox-sub, .hist-total, td, .kpi-lbl span'
+  );
+  nodes.forEach(function(node){
+    if(!originals.has(node)) originals.set(node, node.innerHTML);
+    /* 텍스트 노드만 치환 */
+    var temp = document.createElement('div');
+    temp.innerHTML = originals.get(node);
+    /* 재귀적으로 텍스트 노드 치환 */
+    var walker = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, null, false);
+    var tnode;
+    while((tnode = walker.nextNode())){
+      tnode.textContent = tnode.textContent
+        .replace(/([-+]?)₩([\d,]+)/g, function(m, sign, ns){
+          return sign+'₩'+Math.abs(fakeNum(parseInt(ns.replace(/,/g,''),10))).toLocaleString('ko-KR');
+        })
+        .replace(/(\+|-)([\d]{2,}(?:,[\d]{3})*)/g, function(m, sign, ns){
+          var n=parseInt(ns.replace(/,/g,''),10);
+          return (sign==='+'?'+':'-')+Math.abs(fakeNum(n)).toLocaleString('ko-KR');
+        })
+        .replace(/(?<![₩\d])([\d]{3,}(?:,[\d]{3})+)/g, function(m, ns){
+          return Math.abs(fakeNum(parseInt(ns.replace(/,/g,''),10))).toLocaleString('ko-KR');
+        });
+    }
+    node.innerHTML = temp.innerHTML;
+  });
+}
+
+function restoreScramble(originals){
+  originals.forEach(function(html, node){
+    if(node.parentNode) node.innerHTML = html;
+  });
+}
+
+function toggleHideAmount(){
+  if(_hideAmtActive) return; /* 진행 중엔 중복 클릭 무시 */
+  _hideAmtActive = true;
+  var btn = document.getElementById('hideAmtBtn');
+  if(btn){ btn.classList.add('active'); btn.textContent = '🙈'; }
+
+  var originals = new Map();
+  var root = document.body;
+  applyScramble(root, originals);
+
+  _hideAmtTimer = setTimeout(function(){
+    restoreScramble(originals);
+    _hideAmtActive = false;
+    if(btn){ btn.classList.remove('active'); btn.textContent = '👁'; }
+    /* 차트도 재렌더 */
+    var ent = getMonthEntries();
+    requestAnimationFrame(function(){ drawTotalChart(ent); drawDeltaChart(ent); });
+  }, 5000);
+}
+
+
 function init(){
   loadUrl();
   var td=todayStr(),tp=td.split('-');
   selectedDate=td; calYear=parseInt(tp[0],10); calMonth=parseInt(tp[1],10)-1;
   dashYear=calYear; dashMonth=calMonth; dashEntryIdx=-1;
   pCalYear=calYear; pCalMonth2=calMonth; loadTheme(); buildCal(); buildGrid(); buildPCal(); renderDash(); renderHist();
+  depCalYear=calYear; depCalMonth=calMonth; buildDepCal(); renderDepositCard();
   initResponsive();
   if(MEM.scriptUrl){
     setDot('ing','Google Sheets 불러오는 중...');

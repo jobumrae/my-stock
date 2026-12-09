@@ -839,6 +839,44 @@ body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
 }
 @media (prefers-reduced-motion:reduce){.ui-modern button{transition:none}}
 
+
+/* Desktop modern UI: same original panel structure and responsive breakpoints. */
+.pc-style-btn{display:none;align-items:center;gap:6px;white-space:nowrap}
+.pc-style-btn svg{width:15px;height:15px;flex:none}
+.pc-style-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+@media screen and (min-width:769px){
+  .pc-style-btn{display:inline-flex}
+  .modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+  .ui-modern .topbar{background:var(--surface);border-bottom:1px solid var(--border)}
+  .ui-modern .brand h1{font-size:18px;letter-spacing:-.75px}
+  .ui-modern .pc-style-btn,.ui-modern .pc-theme-btn,.ui-modern .sync-pill,.ui-modern .sync-btn{min-height:32px}
+  .ui-modern .left-inner{padding-top:18px}
+  .ui-modern .right-inner{padding-top:20px}
+  .ui-modern .kpi-grid,.ui-modern .broker-pills,.ui-modern .chart-row{gap:12px;margin-bottom:12px}
+  .ui-modern .kpi,.ui-modern .bpill,.ui-modern .cbox{min-width:0}
+  .ui-modern .kpi{padding:17px 15px}
+  .ui-modern .kpi.wide{background:var(--surface);background:linear-gradient(130deg,var(--surface) 35%,color-mix(in srgb,var(--accent) 9%,var(--surface)))}
+  .ui-modern .kpi-val{font-size:clamp(17px,1.55vw,24px);font-weight:800}
+  .ui-modern .kpi.wide .kpi-val{font-size:clamp(20px,1.9vw,30px)}
+  .ui-modern .kpi-lbl,.ui-modern .bpill-lbl{font-size:11px}
+  .ui-modern .cbox{padding:18px}
+  .ui-modern .cbox-title,.ui-modern .tbox-title{font-size:14px;letter-spacing:-.25px}
+  .ui-modern .cbox-title .period{border-radius:999px}
+  .ui-modern .chart-type-btns{flex-wrap:wrap;max-width:100%}
+  .ui-modern .ct-btn{padding:5px 8px}
+  .ui-modern .rtabs{padding:4px;gap:3px}
+  .ui-modern .rtab{padding:7px 18px;font-size:12px}
+  .ui-modern .rtab.on{background:var(--surface);color:var(--accent)}
+  .ui-modern .acc-row{min-height:36px}
+  .ui-modern .acc-name{font-size:12px}
+  .ui-modern .acc-input{min-width:0;max-width:52%;font-size:13px}
+  .ui-modern .hist-entry{border-radius:16px}
+  .ui-modern .hist-hdr{background:var(--surface2)}
+  .ui-modern .hist-date,.ui-modern .hist-total,.ui-modern .hist-aval{font-family:inherit;font-variant-numeric:tabular-nums}
+  .ui-modern .hist-del{border-radius:999px}
+  .ui-modern .tbox thead th{background:var(--surface2)}
+}
+
 </style>
 </head>
 <body>
@@ -850,6 +888,7 @@ body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
     <button class="sync-btn" onclick="pullFromSheets()" style="margin-left:10px;flex-shrink:0">↻ 동기화</button>
   </div>
   <div class="topbar-right">
+    <button type="button" class="pc-theme-btn pc-style-btn" id="pcStyleBtn" aria-pressed="false" title="클래식 / 모던 스타일 전환" onclick="toggleInterfaceStyle()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18m0-12h12"/></svg><span id="pcStyleLabel">클래식</span></button>
     <button class="pc-theme-btn" id="pcThemeBtn" onclick="toggleTheme()">🌙 다크</button>
     <div class="sync-pill" onclick="openSettings()">
       <div class="dot" id="dot"></div>
@@ -883,10 +922,10 @@ body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
 
     <!-- Interface style (independent of theme and account data) -->
     <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">인터페이스 디자인</div>
-    <div style="font-size:11px;color:var(--text2);line-height:1.5">기존 레이아웃과 기능은 유지하고 화면 스타일만 변경합니다.</div>
+    <div style="font-size:11px;color:var(--text2);line-height:1.5">PC와 모바일 모두 지원합니다. 기존 레이아웃과 기능은 유지하고 화면 스타일만 변경합니다.</div>
     <div class="ui-style-picker" role="group" aria-label="인터페이스 디자인">
       <button type="button" id="uiClassic" class="ui-style-option" aria-pressed="true" onclick="setInterfaceStyle('classic')"><span class="ui-preview" aria-hidden="true"><i></i><b><i></i><i></i></b></span><strong>클래식</strong><small>기존 인터페이스</small></button>
-      <button type="button" id="uiModern" class="ui-style-option" aria-pressed="false" onclick="setInterfaceStyle('modern')"><span class="ui-preview modern" aria-hidden="true"><i></i><b><i></i><i></i></b></span><strong>모던 모바일</strong><small>카드 · 심플 아이콘 · 터치 최적화</small></button>
+      <button type="button" id="uiModern" class="ui-style-option" aria-pressed="false" onclick="setInterfaceStyle('modern')"><span class="ui-preview modern" aria-hidden="true"><i></i><b><i></i><i></i></b></span><strong>모던 스타일</strong><small>PC · 모바일 최적화 / 카드 · 심플 아이콘</small></button>
     </div>
     <div style="height:1px;background:var(--border);margin:14px 0"></div>
     <!-- 컬러 테마 -->
@@ -3258,8 +3297,14 @@ function setInterfaceStyle(style, redraw){
   var classicBtn=document.getElementById('uiClassic'), modernBtn=document.getElementById('uiModern');
   if(classicBtn) classicBtn.setAttribute('aria-pressed',String(!modern));
   if(modernBtn) modernBtn.setAttribute('aria-pressed',String(modern));
+  var pcBtn=document.getElementById('pcStyleBtn'),pcLabel=document.getElementById('pcStyleLabel');
+  if(pcBtn) pcBtn.setAttribute('aria-pressed',String(modern));
+  if(pcLabel) pcLabel.textContent=modern?'모던':'클래식';
   try{localStorage.setItem('interfaceStyle',modern?'modern':'classic');}catch(e){}
   if(redraw!==false){requestAnimationFrame(function(){var ent=getMonthEntries();drawTotalChart(ent);drawDeltaChart(ent);});}
+}
+function toggleInterfaceStyle(){
+  setInterfaceStyle(document.body.classList.contains('ui-modern')?'classic':'modern');
 }
 function loadInterfaceStyle(){
   var style='classic';

@@ -1217,7 +1217,6 @@ body.phone-landscape{display:block;overflow:auto;min-height:100vh}
                 <button class="ct-btn on" id="totalRangeMonth" onclick="setTotalRange('month',this)">이번 달</button>
                 <button class="ct-btn" id="totalRangeThree" onclick="setTotalRange('three',this)">최근 3개월</button>
                 <button class="ct-btn" id="totalRangeYear" onclick="setTotalRange('year',this)">최근 1년</button>
-                <button class="ct-btn" id="totalRangeAll" onclick="setTotalRange('all',this)">전체 기록</button>
                 <button class="ct-btn on" onclick="setChartType('total','line',this)">선 도표</button>
                 <button class="ct-btn" onclick="setChartType('total','bar',this)">막대</button>
                 <button class="ct-btn all-days-btn" id="allDaysBtn1" onclick="toggleAllDays()">전체 일자</button>
@@ -1346,18 +1345,18 @@ function migrateEntryOldToNew(entry){
 var MEM = { scriptUrl:'', stockData:{}, stockNames:DNAMES.slice() };
 var selectedDate='', calYear=0, calMonth=0, dashYear=0, dashMonth=0;
 var chartTypes = { total:'line', delta:'bar' };
-var totalRange = 'month'; /* 'month' | 'three' | 'year' | 'all' */
+var totalRange = 'month'; /* 'month' | 'three' | 'year' */
 var totalChartYear = null, totalChartMonth = null; /* null=대시보드 현재월 따라감. 값이 있으면 총 자산 추이 차트만 해당 월로 고정 */
 
 function updateTotalRangeButtons(){
-  var ids={month:'totalRangeMonth',three:'totalRangeThree',year:'totalRangeYear',all:'totalRangeAll'};
+  var ids={month:'totalRangeMonth',three:'totalRangeThree',year:'totalRangeYear'};
   Object.keys(ids).forEach(function(key){
     var b=document.getElementById(ids[key]);
     if(b){b.classList.toggle('on',totalRange===key);b.setAttribute('aria-pressed',String(totalRange===key));}
   });
 }
 function setTotalRange(range, btn){
-  if(['month','three','year','all'].indexOf(range)===-1) return;
+  if(['month','three','year'].indexOf(range)===-1) return;
   totalRange=range;
   totalChartYear=null; totalChartMonth=null;
   updateTotalRangeButtons(); updateTotalChartYmLabel();
@@ -1375,7 +1374,6 @@ function getRecentMonthEntries(y,m,months,allDays){
 function updateTotalChartPeriod(){
   var el=document.getElementById('cperiod1'); if(!el) return;
   var y=totalChartYear!==null?totalChartYear:dashYear, m=totalChartMonth!==null?totalChartMonth:dashMonth;
-  if(totalRange==='all'){el.textContent='전체 기록';return;}
   if(totalRange==='three'||totalRange==='year'){
     var first=new Date(y,m-(totalRange==='year'?11:2),1);
     el.textContent=first.getFullYear()+'.'+padZ(first.getMonth()+1)+' ~ '+y+'.'+padZ(m+1);
@@ -2653,52 +2651,6 @@ function getCtx(id){
 function drawTotalChart(entries){
   updateTotalChartPeriod(); updateTotalRangeButtons();
   var r=getCtx('cvTotal'),ctx=r.ctx,w=r.w,h=r.h,type=chartTypes['total'];
-
-  /* ── 전체 기록 모드 ── */
-  if(totalRange==='all'){
-    var allEnt=getAllEntries();
-    if(allEnt.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
-    var tots2=allEnt.map(function(e){return getTotal(e[1]);});
-    /* x축 라벨: 월 경계에서만 YYYY-MM, 아니면 DD */
-    var labs2=allEnt.map(function(e,i){
-      var ds=e[0];
-      if(i===0||ds.slice(0,7)!==allEnt[i-1][0].slice(0,7)) return ds.slice(0,7).replace('-','/');
-      return ds.slice(8);
-    });
-    var mn2=tots2[0],mx2=tots2[0];
-    for(var j2=0;j2<tots2.length;j2++){if(tots2[j2]<mn2)mn2=tots2[j2];if(tots2[j2]>mx2)mx2=tots2[j2];}
-    var pad2=Math.max((mx2-mn2)*0.15,mx2*0.03),mnA2=Math.max(0,mn2-pad2),rng2=mx2-mnA2||1;
-    var pT=16,pB=26,pL=10,pR=10,cw2=w-pL-pR,ch2=h-pT-pB;
-    var n2=tots2.length,step2=Math.max(1,Math.floor(n2/10));
-    if(type==='bar'){
-      var bw2=Math.max(2,cw2/n2-1);
-      for(var k2=0;k2<n2;k2++){
-        var x2=pL+(k2/n2)*cw2+(cw2/n2-bw2)/2;
-        var bh2=Math.max(2,((tots2[k2]-mnA2)/rng2)*ch2);
-        var g2a=ctx.createLinearGradient(0,h-pB-bh2,0,h-pB);
-        g2a.addColorStop(0,(isLightMode?'rgba(49,130,246,.85)':'rgba(74,222,128,.85)'));g2a.addColorStop(1,(isLightMode?'rgba(49,130,246,.22)':'rgba(74,222,128,.22)'));
-        ctx.fillStyle=g2a;
-        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x2,h-pB-bh2,bw2,bh2,[2,2,0,0]);ctx.fill();}else ctx.fillRect(x2,h-pB-bh2,bw2,bh2);
-        if(k2%step2===0||k2===n2-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[k2],x2+bw2/2,h-6);}
-      }
-    } else {
-      var xf2=function(i){return pL+(i/(n2-1))*cw2;};
-      var yf2=function(v){return pT+ch2-((v-mnA2)/rng2)*ch2;};
-      var gFill=ctx.createLinearGradient(0,pT,0,pT+ch2);
-      gFill.addColorStop(0,(isLightMode?'rgba(49,130,246,.18)':'rgba(74,222,128,.18)'));gFill.addColorStop(1,(isLightMode?'rgba(49,130,246,0)':'rgba(74,222,128,0)'));
-      ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
-      for(var la=1;la<n2;la++) ctx.lineTo(xf2(la),yf2(tots2[la]));
-      ctx.lineTo(xf2(n2-1),h-pB);ctx.lineTo(xf2(0),h-pB);ctx.closePath();ctx.fillStyle=gFill;ctx.fill();
-      ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
-      for(var lb=1;lb<n2;lb++) ctx.lineTo(xf2(lb),yf2(tots2[lb]));
-      ctx.strokeStyle=(isLightMode?'#3182f6':'#4ade80');ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
-      for(var lc=0;lc<n2;lc++){
-        ctx.beginPath();ctx.arc(xf2(lc),yf2(tots2[lc]),2.5,0,Math.PI*2);ctx.fillStyle=(isLightMode?'#3182f6':'#4ade80');ctx.fill();
-        if(lc%step2===0||lc===n2-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[lc],xf2(lc),h-6);}
-      }
-    }
-    return;
-  }
 
   /* ── 이번 달 모드 (기존 로직) ── */
   /* totalChartYear/Month가 지정되어 있으면(과거월 선택) 대시보드 현재월과 무관하게 해당 월만 그림 */

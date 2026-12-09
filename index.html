@@ -977,6 +977,12 @@ body #kTot .asset-spark-empty{font-size:11px;color:var(--text3);min-height:55px;
 body.phone-landscape #kTot .asset-amount{font-size:clamp(22px,3.4vw,35px)}
 }
 @media print{#kTot .asset-content{display:flex;gap:12px}#kTot .asset-main{flex:1}#kTot .asset-spark{width:32%}#kTot .asset-spark svg{width:100%}#kTot .asset-card-actions{display:none}#kTot .asset-amount{font-weight:800;font-size:22px}}
+@media screen{
+body #kTot .asset-content{grid-template-columns:minmax(0,2.2fr) minmax(65px,1fr)}
+body #kTot .asset-amount{width:100%;min-width:0;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;overflow:visible!important;text-overflow:clip!important}
+body #kTot .asset-amount-text{display:inline-block;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
+@media(max-width:480px){body #kTot .asset-content{grid-template-columns:minmax(0,2.4fr) minmax(65px,1fr)}}
+}
 </style>
 </head>
 <body>
@@ -2074,10 +2080,32 @@ function assetMiniChart(date){
   var desc='최근 3개월 자산 기록 '+points.length+'건, '+points[0].d+' ~ '+points[points.length-1].d;
   return '<div class="asset-spark">'+header+'<svg viewBox="0 0 160 65" role="img" aria-label="'+desc+'"><title>'+desc+'</title><defs><linearGradient id="assetSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity=".23"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#assetSparkFill)"/><path d="'+line+'" stroke="'+color+'" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+end[0]+'" cy="'+end[1]+'" r="4" fill="var(--asset-end-bg)" stroke="'+color+'" stroke-width="2"/></svg><div class="asset-spark-dates"><span>'+points[0].d.slice(5)+'</span><span>'+points[points.length-1].d.slice(5)+'</span></div></div>';
 }
+var assetAmountObserver=null;
 function fitAssetAmount(){
-  var el=document.querySelector('#kTot .asset-amount');if(!el||!el.clientWidth)return;
-  el.style.fontSize='';var size=parseFloat(getComputedStyle(el).fontSize);
-  if(el.scrollWidth>el.clientWidth)el.style.fontSize=Math.max(13,Math.floor(size*el.clientWidth/el.scrollWidth))+'px';
+  var el=document.querySelector('#kTot .asset-amount'), text=el&&el.querySelector('.asset-amount-text');if(!text||!el.clientWidth)return;
+  el.style.removeProperty('font-size');
+  var max=parseFloat(getComputedStyle(el).fontSize), width=el.clientWidth;
+  if(text.getBoundingClientRect().width>width){
+    var lo=1,hi=max;
+    for(var i=0;i<14;i++){
+      var mid=(lo+hi)/2;el.style.setProperty('font-size',mid+'px','important');
+      if(text.getBoundingClientRect().width<=width-1)lo=mid;else hi=mid;
+    }
+    el.style.setProperty('font-size',Math.floor(lo*10)/10+'px','important');
+  }
+}
+function watchAssetAmount(){
+  if(assetAmountObserver)assetAmountObserver.disconnect();
+  fitAssetAmount();
+  var el=document.querySelector('#kTot .asset-main');
+  if(el&&typeof ResizeObserver!=='undefined'){
+    var lastWidth=el.clientWidth;
+    assetAmountObserver=new ResizeObserver(function(){
+      if(el.clientWidth!==lastWidth){lastWidth=el.clientWidth;requestAnimationFrame(fitAssetAmount);}
+    });
+    assetAmountObserver.observe(el);
+  }
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAssetAmount);
 }
 
 function drawKpi(entries){
@@ -2239,7 +2267,7 @@ function drawKpi(entries){
         '</div>'+
       '</div>'+
       '<div class="asset-content"><div class="asset-main">'+
-        '<div class="kpi-val asset-amount">'+fmtW(dispTotal)+'</div>'+
+        '<div class="kpi-val asset-amount"><span class="asset-amount-text">'+fmtW(dispTotal)+'</span></div>'+
         '<div class="asset-change" style="color:'+dDayColor+'">'+(dDay>0?'▲ ':dDay<0?'▼ ':'')+(dDay===0?'₩0':fmtD(dDay))+
         (total-dDay-(loanExcludeMode?LOAN_TOTAL():0)>0?' <span>'+ (dDay>0?'+':'')+(dDay/(total-dDay-(loanExcludeMode?LOAN_TOTAL():0))*100).toFixed(2)+'%</span>':'')+'</div>'+
         '<div class="asset-detail">전일 대비 · '+curDs+(loanExcludeMode?' · 대출 제외':'')+'</div>'+
@@ -2264,7 +2292,7 @@ function drawKpi(entries){
       '<div class="kpi-sub flat">'+dashYear+'년 '+(profitPeriod==='month'?(dashMonth+1)+'월 ':'')+'누적 합산</div>'+
     '</div>';
 
-  requestAnimationFrame(fitAssetAmount);
+  requestAnimationFrame(watchAssetAmount);
   /* 이벤트 연결 */
   var lb=c.querySelector('#loanExclBtn');
   if(lb) lb.onclick=function(){ loanExcludeMode=!loanExcludeMode; drawKpi(getMonthEntries()); };

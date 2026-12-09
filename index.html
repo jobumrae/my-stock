@@ -1139,6 +1139,7 @@ body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
               <div class="chart-type-btns">
                 <button class="ct-btn on" id="totalRangeMonth" onclick="setTotalRange('month',this)">이번 달</button>
                 <button class="ct-btn" id="totalRangeThree" onclick="setTotalRange('three',this)">최근 3개월</button>
+                <button class="ct-btn" id="totalRangeYear" onclick="setTotalRange('year',this)">최근 1년</button>
                 <button class="ct-btn" id="totalRangeAll" onclick="setTotalRange('all',this)">전체 기록</button>
                 <button class="ct-btn on" onclick="setChartType('total','line',this)">선 도표</button>
                 <button class="ct-btn" onclick="setChartType('total','bar',this)">막대</button>
@@ -1318,27 +1319,27 @@ function migrateEntryOldToNew(entry){
 var MEM = { scriptUrl:'', stockData:{}, stockNames:DNAMES.slice() };
 var selectedDate='', calYear=0, calMonth=0, dashYear=0, dashMonth=0;
 var chartTypes = { total:'line', delta:'bar' };
-var totalRange = 'month'; /* 'month' | 'three' | 'all' */
+var totalRange = 'month'; /* 'month' | 'three' | 'year' | 'all' */
 var totalChartYear = null, totalChartMonth = null; /* null=대시보드 현재월 따라감. 값이 있으면 총 자산 추이 차트만 해당 월로 고정 */
 
 function updateTotalRangeButtons(){
-  var ids={month:'totalRangeMonth',three:'totalRangeThree',all:'totalRangeAll'};
+  var ids={month:'totalRangeMonth',three:'totalRangeThree',year:'totalRangeYear',all:'totalRangeAll'};
   Object.keys(ids).forEach(function(key){
     var b=document.getElementById(ids[key]);
     if(b){b.classList.toggle('on',totalRange===key);b.setAttribute('aria-pressed',String(totalRange===key));}
   });
 }
 function setTotalRange(range, btn){
-  if(['month','three','all'].indexOf(range)===-1) return;
+  if(['month','three','year','all'].indexOf(range)===-1) return;
   totalRange=range;
   totalChartYear=null; totalChartMonth=null;
   updateTotalRangeButtons(); updateTotalChartYmLabel();
   var ent=getMonthEntries();
   requestAnimationFrame(function(){ drawTotalChart(ent); });
 }
-function getThreeMonthEntries(y,m,allDays){
+function getRecentMonthEntries(y,m,months,allDays){
   var result=[];
-  for(var offset=-2;offset<=0;offset++){
+  for(var offset=1-months;offset<=0;offset++){
     var d=new Date(y,m+offset,1);
     result=result.concat(allDays?getFullWeekdayEntriesFor(d.getFullYear(),d.getMonth()):getEntriesForYM(d.getFullYear(),d.getMonth()));
   }
@@ -1348,8 +1349,8 @@ function updateTotalChartPeriod(){
   var el=document.getElementById('cperiod1'); if(!el) return;
   var y=totalChartYear!==null?totalChartYear:dashYear, m=totalChartMonth!==null?totalChartMonth:dashMonth;
   if(totalRange==='all'){el.textContent='전체 기록';return;}
-  if(totalRange==='three'){
-    var first=new Date(y,m-2,1);
+  if(totalRange==='three'||totalRange==='year'){
+    var first=new Date(y,m-(totalRange==='year'?11:2),1);
     el.textContent=first.getFullYear()+'.'+padZ(first.getMonth()+1)+' ~ '+y+'.'+padZ(m+1);
   }else{el.textContent=y+'년 '+(m+1)+'월';}
 }
@@ -2678,8 +2679,8 @@ function drawTotalChart(entries){
   var tcM = totalChartYear!==null ? totalChartMonth : dashMonth;
   var monthEntries = totalChartYear!==null ? getEntriesForYM(tcY, tcM) : entries;
   var chartData;
-  if(totalRange==='three'){
-    chartData=getThreeMonthEntries(tcY,tcM,showAllDays).map(function(item){return {label:item[0].slice(5).replace('-','/'),value:item[1]?getTotal(item[1]):null};});
+  if(totalRange==='three'||totalRange==='year'){
+    chartData=getRecentMonthEntries(tcY,tcM,totalRange==='year'?12:3,showAllDays).map(function(item){return {label:item[0].slice(5).replace('-','/'),date:item[0],value:item[1]?getTotal(item[1]):null};});
   } else if(showAllDays){
     var fullDays=getFullWeekdayEntriesFor(tcY, tcM);
     chartData=fullDays.map(function(item){ return {label:item[0].slice(8), value:item[1]?getTotal(item[1]):null}; });
@@ -2696,9 +2697,20 @@ function drawTotalChart(entries){
   var pad=Math.max((mx-mn)*0.3,mx*0.05),mnA=Math.max(0,mn-pad),rng=mx-mnA||1;
   var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
   var n=tots.length;
-  var step=Math.max(1,Math.floor(n/8));
+  var step=Math.max(1,Math.ceil(n/8));
+  var labelAt=function(i){return i===0||i===n-1||i%step===0;};
+  if(totalRange==='year'){
+    var lastLabel=-1000, minLabelGap=Math.max(1,Math.ceil(38*n/Math.max(cw,1)));
+    var monthLabels={};
+    for(var q=0;q<n;q++){
+      if(q===0||chartData[q].date.slice(0,7)!==chartData[q-1].date.slice(0,7)){
+        if(q-lastLabel>=minLabelGap){monthLabels[q]=true;lastLabel=q;labs[q]=chartData[q].date.slice(0,7).replace('-','/');}
+      }
+    }
+    labelAt=function(i){return !!monthLabels[i];};
+  }
   if(type==='bar'){
-    var bw=totalRange==='three'?Math.max(1,cw/n-1):Math.max(4,cw/n-3);
+    var bw=totalRange==='year'?Math.max(0.5,cw/n*.8):totalRange==='three'?Math.max(1,cw/n-1):Math.max(4,cw/n-3);
     for(var k=0;k<n;k++){
       var x=pL+(k/n)*cw+(cw/n-bw)/2;
       if(tots[k]===null){
@@ -2712,7 +2724,7 @@ function drawTotalChart(entries){
         ctx.fillStyle=g;
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-pB-bh,bw,bh,[3,3,0,0]);ctx.fill();}else ctx.fillRect(x,h-pB-bh,bw,bh);
       }
-      if(k%step===0||k===n-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
+      if(labelAt(k)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
     }
   } else {
     var xf=function(i){return pL+(i/(n-1||1))*cw;};
@@ -2737,8 +2749,8 @@ function drawTotalChart(entries){
       }
       ctx.strokeStyle='#4ade80';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
       for(var nn=0;nn<n;nn++){
-        if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),totalRange==='three'?2:3.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();}
-        if(n===1||(nn%step===0||nn===n-1)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
+        if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),totalRange==='year'?Math.max(.7,Math.min(1.8,cw/n*.45)):totalRange==='three'?2:3.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();}
+        if(labelAt(nn)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
       }
     }
   }

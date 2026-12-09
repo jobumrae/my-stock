@@ -983,14 +983,8 @@ body.phone-landscape{display:block;overflow:auto;min-height:100vh}
 <!-- Settings modal -->
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeSettings()">
   <div class="modal">
-    <h2>⚙️ 저장소 설정</h2>
-    <p>GitHub 비공개 저장소를 기본으로 연결하면 Sheets는 백업으로 사용됩니다. 연결 전까지 기존 Sheets 저장을 유지합니다.</p>
-    <input class="url-inp" id="ghRepo" placeholder="owner/private-repository" autocomplete="off" spellcheck="false">
-    <input class="url-inp" type="password" id="ghToken" placeholder="저장소 전용 GitHub 토큰" autocomplete="off">
-    <button class="mbtn pri" type="button" style="width:100%" onclick="ghUnlock()">GitHub 기본 저장소 연결 / 잠금 해제</button>
-    <p id="ghStatus" role="status" style="margin:8px 0 15px"></p>
-    <h2>Google Sheets 연결 (백업)</h2>
-    <p>Apps Script 배포 후 받은 웹앱 URL을 입력하세요.<br>기존 Google Sheets 연결 주소를 유지하세요.</p>
+    <h2>⚙️ Google Sheets 연결</h2>
+    <p>Apps Script 배포 후 받은 웹앱 URL을 입력하세요.<br>데이터는 이 PC에 저장되고, Google Sheets에 자동 백업됩니다.</p>
     <input class="url-inp" type="url" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec">
     <div class="mbtns">
       <button class="mbtn pri" onclick="connectUrl()">✓ 연결</button>
@@ -1543,9 +1537,6 @@ function hideLoader(){ document.getElementById('loader').classList.remove('on');
 ═══════════════════════════════════ */
 function openSettings(){
   document.getElementById('urlInput').value=MEM.scriptUrl;
-  document.getElementById('ghRepo').value=ghRepo||'jobumrae/my-stock-backup';
-  document.getElementById('ghRepo').readOnly=ghEnabled;
-  ghSay(ghStatus||(ghEnabled?'GitHub 기본 저장소 · 잠금 해제 필요':'GitHub 기본 저장소 연결 필요'));
   document.getElementById('merr').textContent='';
   document.getElementById('overlay').classList.add('on');
   /* 현재 컬러 테마 버튼 활성 표시 */
@@ -1570,7 +1561,7 @@ function connectUrl(){
 }
 function disconnectUrl(){
   if(!confirm('연결을 끊으시겠습니까?')) return;
-  persistUrl(''); if(!ghEnabled) MEM.stockData={}; setDot('','연결 안됨'); closeSettings();
+  persistUrl(''); MEM.stockData={}; setDot('','연결 안됨'); closeSettings();
   buildCal(); renderDash(); renderHist();
 }
 
@@ -1581,7 +1572,7 @@ function disconnectUrl(){
 var _cbIdx = 0;
 
 /* JSONP 단일 요청 — 절대 중복 없음 */
-function legacyJsonp(action, cb){
+function doJsonp(action, cb){
   if(!MEM.scriptUrl){ cb(null); return; }
   _cbIdx++;
   var fn  = '__jscb' + _cbIdx;
@@ -1616,7 +1607,7 @@ function legacyJsonp(action, cb){
 }
 
 /* POST — no-cors (저장/삭제) */
-function legacyPost(body, cb){
+function doPost(body, cb){
   if(!MEM.scriptUrl){ if(cb) cb(false); return; }
   fetch(MEM.scriptUrl, {
     method:'POST', mode:'no-cors',
@@ -1626,40 +1617,9 @@ function legacyPost(body, cb){
     .catch(function(e){ console.error('[Sheets] POST 실패:', e); if(cb) cb(false); });
 }
 
-
-var ghRepo='',ghToken='',ghEnabled=false,ghSha=null,ghQueue=Promise.resolve(),ghStatus='';
-function ghLoad(){try{ghRepo=localStorage.getItem('ghPrimaryRepo')||'';ghEnabled=localStorage.getItem('ghPrimaryEnabled')==='yes';}catch(e){}}
-function ghSay(t){ghStatus=t;var e=document.getElementById('ghStatus');if(e)e.textContent=t;}
-function ghReady(){if(ghEnabled&&!ghToken){ghSay('GitHub 잠금 해제 필요');setDot('err',ghStatus);openSettings();return false;}return true;}
-function ghSerial(fn){var p=ghQueue.then(fn);ghQueue=p.catch(function(){});return p;}
-async function ghApi(method,path,body,missing){
- if(!ghToken||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(ghRepo)||ghRepo.toLowerCase()==='jobumrae/my-stock')throw Error('별도 비공개 저장소가 필요합니다.');
- var opt={method:method,headers:{Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store',redirect:'error'};
- if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
- var r=await fetch('https://api.github.com/repos/'+ghRepo+path,opt);
- if(missing&&r.status===404)return null;
- if(!r.ok)throw Error('GitHub HTTP '+r.status);
- return r.json();
-}
-async function ghBranch(){var r=await ghApi('GET','');if(r.private!==true||r.visibility!=='private'||r.archived||!r.default_branch)throw Error('비공개 저장소만 허용됩니다.');return r.default_branch;}
-function ghEncode(o){var bytes=new TextEncoder().encode(JSON.stringify(o));if(bytes.length>850000)throw Error('저장 용량 한도 초과');var t='';for(var i=0;i<bytes.length;i+=8192)t+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(t);}
-function ghDecode(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),function(c){return c.charCodeAt(0);}))); }
-async function ghRead(){var branch=await ghBranch();var f=await ghApi('GET','/contents/my-stock-data.json?ref='+encodeURIComponent(branch),null,true);if(!f)return {branch:branch,sha:null,state:null};var state=ghDecode(f.content);if(state.schemaVersion!==1||!state.data||!state.meta||!Array.isArray(state.pending))throw Error('데이터 형식 오류');return {branch:branch,sha:f.sha,state:state};}
-async function ghWrite(r,state){if(await ghBranch()!==r.branch)throw Error('브랜치 변경');var p={message:'Update My Stock private data',branch:r.branch,content:ghEncode(state)};if(r.sha)p.sha=r.sha;var res=await ghApi('PUT','/contents/my-stock-data.json',p);if(!res.commit||!res.content||!res.content.sha)throw Error('GitHub 저장 미확인');ghSha=res.content.sha;return {branch:r.branch,sha:ghSha,state:state};}
-function ghSheetRead(){return new Promise(function(ok,no){legacyJsonp('getAll',function(r){if(r&&r.data&&typeof r.data==='object')ok(r);else no(Error('Sheets 조회 실패'));});});}
-function ghSheetSend(p){return new Promise(function(ok,no){legacyPost(p,function(success){if(success)ok();else no(Error('Sheets 전송 실패'));});});}
-function ghEqual(a,b){if(a==null||a==='')return b==null||b==='';if(b==null||b==='')return false;if(typeof a==='object'||typeof b==='object'){if(typeof a!==typeof b)return false;var ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return JSON.stringify(ak)===JSON.stringify(bk)&&ak.every(function(k){return ghEqual(a[k],b[k]);});}return String(a)===String(b);}
-function ghVerified(r,p){if(p.action==='delete')return !r.data[p.date];if(p.action==='save'){var v=r.data[p.date];return v&&ghEqual(v.values,p.values)&&ghEqual(v.names,p.names)&&ghEqual(v.yesueum,p.yesueum);}if(p.action==='saveMeta'){try{return ghEqual(JSON.parse(r.meta[p.key]),JSON.parse(p.value));}catch(e){return r.meta&&ghEqual(r.meta[p.key],p.value);}}return false;}
-async function ghFlush(r){try{while(r.state.pending.length){if(!MEM.scriptUrl)throw Error('Sheets 연결 필요');var p=r.state.pending[0];if(!ghVerified(await ghSheetRead(),p)){await ghSheetSend(p);var done=false;for(var i=0;i<3;i++){await new Promise(function(ok){setTimeout(ok,1500);});if(ghVerified(await ghSheetRead(),p)){done=true;break;}}if(!done)throw Error('백업 미확인');}var next=JSON.parse(JSON.stringify(r.state));next.pending.shift();r=await ghWrite(r,next);}ghSay('GitHub 저장 · Sheets 백업 확인');}catch(e){ghSay('GitHub 저장 완료 · Sheets 백업 재시도 필요');}return r;}
-function ghApply(state,p){if(p.action==='save'){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!Array.isArray(p.values)||!Array.isArray(p.names))throw Error('입력 형식 오류');state.data[p.date]={values:p.values,names:p.names,yesueum:p.yesueum};}else if(p.action==='delete'){delete state.data[p.date];}else if(p.action==='saveMeta'&&['loanData','loanAmount','dailyProfits','depositLogs'].indexOf(p.key)>=0){state.meta[p.key]=p.value;}else throw Error('지원하지 않는 저장');state.pending.push(p);}
-async function ghUnlock(){var token=document.getElementById('ghToken'),name=document.getElementById('ghRepo').value.trim();if(ghEnabled&&name!==ghRepo){ghSay('등록된 저장소를 변경할 수 없습니다.');return;}ghRepo=name;ghToken=token.value.trim();token.value='';try{await ghSerial(async function(){var r=await ghRead();if(!r.state){if(ghEnabled)throw Error('기존 데이터 파일 없음 — 자동 재생성 금지');if(!MEM.scriptUrl)throw Error('기존 Google Sheets 연결 필요');if(!confirm('기존 Sheets 기록을 GitHub로 복사하고 기본 저장소를 전환할까요?'))throw Error('전환 취소');var old=await ghSheetRead();r=await ghWrite(r,{schemaVersion:1,data:old.data,meta:old.meta||{},pending:[]});}ghEnabled=true;ghSha=r.sha;try{localStorage.setItem('ghPrimaryRepo',ghRepo);localStorage.setItem('ghPrimaryEnabled','yes');}catch(e){}await ghFlush(r);});closeSettings();pullFromSheets();}catch(e){ghToken='';ghSay(e.message);}}
-function doJsonp(action,cb){if(!ghEnabled){legacyJsonp(action,cb);return;}if(!ghReady()){cb(null);return;}ghSerial(async function(){var r=await ghRead();if(!r.state)throw Error('GitHub 데이터 없음');r=await ghFlush(r);ghSha=r.sha;return r.state;}).then(cb).catch(function(e){ghSay(e.message);cb(null);});}
-function doPost(body,cb){if(!ghEnabled){legacyPost(body,cb);return;}if(!ghReady()){if(cb)cb(false);return;}ghSerial(async function(){var r=await ghRead();if(!r.state)throw Error('GitHub 데이터 없음');if(r.sha!==ghSha)throw Error('다른 기기에서 변경되었습니다. 동기화 후 다시 입력하세요.');var state=JSON.parse(JSON.stringify(r.state));ghApply(state,JSON.parse(JSON.stringify(body)));r=await ghWrite(r,state);await ghFlush(r);setDot('ok',ghStatus);return true;}).then(function(){if(cb)cb(true);}).catch(function(e){ghSay(e.message);setDot('err',ghStatus);if(cb)cb(false);});}
-
-/* 기본 저장소에서 전체 데이터 로드 */
+/* Sheets에서 전체 데이터 로드 */
 function pullFromSheets(){
-  if(!MEM.scriptUrl&&!ghEnabled){ setDot('','연결 안됨'); return; }
-  if(!ghReady())return;
+  if(!MEM.scriptUrl){ setDot('','연결 안됨'); return; }
   setDot('ing','동기화 중...');
   doJsonp('getAll', function(result){
     if(result && result.data !== undefined){
@@ -1682,7 +1642,7 @@ function pullFromSheets(){
             /* Sheets 기록이 있으면 Sheets 우선, 없으면 로컬 유지 */
             var merged={};
             /* 로컬 먼저 복사 */
-            if(!ghEnabled) for(var lk in dailyProfits) if(dailyProfits.hasOwnProperty(lk)) merged[lk]=dailyProfits[lk];
+            for(var lk in dailyProfits) if(dailyProfits.hasOwnProperty(lk)) merged[lk]=dailyProfits[lk];
             /* Sheets로 덮어쓰기 (Sheets가 더 최신이므로 항상 우선) */
             for(var sk in fromSheets) if(fromSheets.hasOwnProperty(sk)) merged[sk]=fromSheets[sk];
             dailyProfits=merged;
@@ -1702,14 +1662,14 @@ function pullFromSheets(){
           if(result.meta.depositLogs){
             var depFromSheets=JSON.parse(result.meta.depositLogs);
             var depMerged={};
-            if(!ghEnabled) for(var dk in depositLogs) if(depositLogs.hasOwnProperty(dk)) depMerged[dk]=depositLogs[dk];
+            for(var dk in depositLogs) if(depositLogs.hasOwnProperty(dk)) depMerged[dk]=depositLogs[dk];
             for(var dsk in depFromSheets) if(depFromSheets.hasOwnProperty(dsk)) depMerged[dsk]=depFromSheets[dsk];
             depositLogs=depMerged;
           }
         }catch(e){ console.warn('depositLogs parse error',e); }
       }
       var cnt=Object.keys(clean).length;
-      setDot('ok', ghEnabled?('GitHub '+cnt+'개 · '+ghStatus):cnt+'개 기록'+(migratedCount>0?' (구형식 '+migratedCount+'건 자동 변환)':''));
+      setDot('ok', cnt+'개 기록'+(migratedCount>0?' (구형식 '+migratedCount+'건 자동 변환)':''));
     } else {
       setDot('err','연결 실패');
     }
@@ -1725,7 +1685,7 @@ function pullFromSheets(){
 /* 저장: POST 후 3초 기다렸다가 pull */
 function saveEntry(){
   if(!selectedDate){ alert('달력에서 날짜를 선택하세요.'); return; }
-  if(!MEM.scriptUrl&&!ghEnabled){ alert('Google Sheets URL을 먼저 연결하세요.'); openSettings(); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); openSettings(); return; }
   var names=MEM.stockNames, values=[];
   var previousEntry=MEM.stockData[selectedDate];
   for(var i=0;i<N;i++){
@@ -1737,15 +1697,15 @@ function saveEntry(){
   var msg=document.getElementById('smsg');
   msg.textContent='⏳ 저장 중...';
   setDot('ing','저장 중...');
-  showLoader(ghEnabled?'GitHub 기본 저장 중...':'Google Sheets에 저장 중...');
+  showLoader('Google Sheets에 저장 중...');
   doPost({action:'save', date:selectedDate, values:values, names:names.slice(), yesueum:yesueum}, function(ok){
     hideLoader();
     if(!ok){ msg.textContent='❌ POST 전송 실패'; setDot('err','저장 실패'); return; }
-    msg.textContent=ghEnabled?ghStatus:'✓ 저장 전송 완료 — Sheets 반영 확인 중...';
+    msg.textContent='✓ 저장 전송 완료 — Sheets 반영 확인 중...';
     /* Apps Script가 시트에 기록 완료할 시간을 충분히 준 후 pull */
     setTimeout(function(){
       pullFromSheets();
-      msg.textContent=ghEnabled?ghStatus:'✓ '+fmtDate(selectedDate)+' 저장 완료!';
+      msg.textContent='✓ '+fmtDate(selectedDate)+' 저장 완료!';
       setTimeout(function(){ msg.textContent=''; }, 3000);
     }, 4000);
   });
@@ -1815,7 +1775,7 @@ function migrateAndResave(){
 /* 삭제: POST 후 3초 기다렸다가 pull */
 function delEntry(date){
   if(!confirm(fmtDate(date)+' 기록을 삭제하시겠습니까?')) return;
-  if(!MEM.scriptUrl&&!ghEnabled){ alert('저장소가 연결되어 있지 않습니다.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets가 연결되어 있지 않습니다.'); return; }
   showLoader('삭제 중...');
   doPost({action:'delete', date:date}, function(ok){
     hideLoader();
@@ -2465,7 +2425,7 @@ function showLoanEditPopup(){
 
   /* 저장 */
   overlay.querySelector('#loanSaveBtn').onclick=function(){
-    if(!MEM.scriptUrl&&!ghEnabled){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+    if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
     var amts=[];
     for(var j=0;j<3;j++) amts.push(Number(overlay.querySelector('#loanInp'+j).value.replace(/[^0-9]/g,''))||0);
     var msg=overlay.querySelector('#loanSaveMsg');
@@ -3184,7 +3144,7 @@ function depSelectDate(ds){
 
 function saveDeposit(type){
   if(!depSelectedDate){ alert('달력에서 날짜를 선택하세요.'); return; }
-  if(!MEM.scriptUrl&&!ghEnabled){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
   var raw=getRaw('depInput');
   if(!raw||raw===0){ alert('금액을 입력하세요.'); return; }
   var amt=Number(raw);
@@ -3269,7 +3229,7 @@ function showDepositPopup(){
 
 function saveDailyProfit(){
   if(!profitSelectedDate){ alert('미니 달력에서 날짜를 선택하세요.'); return; }
-  if(!MEM.scriptUrl&&!ghEnabled){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
   var raw=getRawSigned('profitInput');
   if(raw===''||raw===null){ alert('수익 금액을 입력하세요.'); return; }
   dailyProfits[profitSelectedDate]=Number(raw);
@@ -3289,7 +3249,7 @@ function saveDailyProfit(){
 
 function clearDailyProfit(){
   if(!profitSelectedDate){ alert('미니 달력에서 날짜를 선택하세요.'); return; }
-  if(!MEM.scriptUrl&&!ghEnabled){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
+  if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); return; }
   dailyProfits[profitSelectedDate]=0;
   var pi=document.getElementById('profitInput'); if(pi) pi.value='';
   var msg=document.getElementById('profitMsg');
@@ -3556,15 +3516,15 @@ function toggleHideAmount(){
 
 
 function init(){
-  loadUrl(); ghLoad();
+  loadUrl();
   var td=todayStr(),tp=td.split('-');
   selectedDate=td; calYear=parseInt(tp[0],10); calMonth=parseInt(tp[1],10)-1;
   dashYear=calYear; dashMonth=calMonth; dashEntryIdx=-1;
   pCalYear=calYear; pCalMonth2=calMonth; loadTheme(); buildCal(); buildGrid(); buildPCal(); renderDash(); renderHist();
   depCalYear=calYear; depCalMonth=calMonth; buildDepCal(); renderDepositCard();
   initResponsive();
-  if(MEM.scriptUrl||ghEnabled){
-    setDot('ing',ghEnabled?'GitHub 불러오는 중...':'Google Sheets 불러오는 중...');
+  if(MEM.scriptUrl){
+    setDot('ing','Google Sheets 불러오는 중...');
     setTimeout(function(){ pullFromSheets(); }, 200);
   } else {
     setDot('','연결 안됨 — 상단 ⚙️ 설정에서 URL 입력');

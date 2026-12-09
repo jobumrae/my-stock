@@ -953,30 +953,30 @@ body.phone-landscape{display:block;overflow:auto;min-height:100vh}
 }
 
 
-/* Highlight the current total asset card only; preserve gain/loss colors. */
-@media screen {
-body #kTot.kpi{
-  background:linear-gradient(135deg,#143b65 0%,#102641 100%);
-  border:1px solid #38638f;
-  --text:#f5f9ff;--text2:#d1e4fa;--text3:#b4cce8;
-  --surface3:#244b73;--border2:#53779c;
-  box-shadow:0 4px 18px rgba(8,30,58,.25);
-}
-body.light-mode #kTot.kpi{
-  background:linear-gradient(135deg,#e4f0ff 0%,#d4e7ff 100%);
-  border:1px solid #b8d5fa;
-  --text:#142d50;--text2:#31557d;--text3:#42658d;
-  --surface3:#f0f6ff;--border2:#a9c8ed;
-  box-shadow:0 3px 14px rgba(49,130,246,.10);
-}
-body #kTot .kpi-glow{display:none}
-body #kTot>.kpi-lbl{color:var(--text2);font-weight:800}
-body #kTot>.kpi-val{color:var(--text);font-weight:800;padding-right:0!important;overflow-wrap:anywhere;white-space:normal}
-body #kTot>.asset-card-actions{position:static!important;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px}
-body #kTot #loanExclBtn,body #kTot #loanEditBtn{min-height:27px}
-body #kTot .asset-day-amounts>span{overflow-wrap:anywhere;min-width:0}
-}
 
+/* Hero asset card — readable amount and compact real-data sparkline */
+@media screen {
+body #kTot.kpi{background:linear-gradient(135deg,#163c62,#10243d)!important;border:1px solid #527ba5!important;--text:#f5f9ff;--text2:#d6e7fa;--text3:#b5cbe3;--surface3:#244b73;--border2:#53779c;--asset-end-bg:#163c62;box-shadow:0 4px 18px rgba(8,30,58,.22);padding:14px 16px;min-width:0}
+body.light-mode #kTot.kpi{background:linear-gradient(125deg,#fff 35%,#e1eeff 100%)!important;border:1px solid #94bcff!important;--text:#101b30;--text2:#32475f;--text3:#52677f;--surface3:#f0f6ff;--border2:#a9c8ed;--asset-end-bg:#fff;box-shadow:0 4px 16px rgba(49,130,246,.12)}
+body #kTot .kpi-glow{display:none}
+body #kTot .asset-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+body #kTot .asset-header .kpi-lbl{font-size:16px!important;line-height:1.35;color:var(--text)!important;font-weight:800;margin:0}
+body #kTot .asset-card-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+body #kTot #loanExclBtn,body #kTot #loanEditBtn{min-height:28px}
+body #kTot .asset-content{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(76px,1fr);align-items:center;gap:12px}
+body #kTot .asset-main{min-width:0}
+body #kTot .asset-amount{display:block;max-width:100%;padding:0!important;margin:0;font-family:Arial,Pretendard,sans-serif!important;font-weight:900!important;font-size:clamp(26px,4.1vw,45px);font-variant-numeric:tabular-nums;letter-spacing:-1.2px;line-height:1.12;color:var(--text)!important;white-space:nowrap;overflow:visible;text-overflow:clip}
+body #kTot .asset-change{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:9px;font-size:clamp(14px,2vw,21px);font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+body #kTot .asset-detail{font-size:11px;color:var(--text3);line-height:1.5;margin-top:5px;overflow-wrap:anywhere}
+body #kTot .asset-spark{min-width:0;border-left:1px solid var(--border2);padding-left:10px}
+body #kTot .asset-spark svg{display:block;width:100%;height:auto;max-height:95px;overflow:visible}
+body #kTot .asset-spark-label{font-size:12px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:4px}
+body #kTot .asset-spark-dates{display:flex;justify-content:space-between;font-size:9px;color:var(--text3)}
+body #kTot .asset-spark-empty{font-size:11px;color:var(--text3);min-height:55px;display:grid;place-items:center}
+@media(max-width:480px){body #kTot.kpi{padding:13px 12px}body #kTot .asset-content{grid-template-columns:minmax(0,1.8fr) minmax(75px,1fr);gap:8px}body #kTot .asset-amount{font-size:clamp(25px,7vw,36px);letter-spacing:-.8px}body #kTot .asset-spark{padding-left:7px}body #kTot .asset-change{font-size:14px}}
+body.phone-landscape #kTot .asset-amount{font-size:clamp(22px,3.4vw,35px)}
+}
+@media print{#kTot .asset-content{display:flex;gap:12px}#kTot .asset-main{flex:1}#kTot .asset-spark{width:32%}#kTot .asset-spark svg{width:100%}#kTot .asset-card-actions{display:none}#kTot .asset-amount{font-weight:800;font-size:22px}}
 </style>
 </head>
 <body>
@@ -2054,6 +2054,32 @@ function getYearCompound(entries){
   return {val:diff,pct:pct2};
 }
 
+
+/* Actual recorded asset values, selected month and preceding two calendar months, through selected day. */
+function assetMiniChart(date){
+  var parts=date.split('-'), start=new Date(+parts[0],+parts[1]-3,1);
+  var from=start.getFullYear()+'-'+padZ(start.getMonth()+1)+'-01';
+  var dates=Object.keys(MEM.stockData).filter(function(k){return k>=from&&k<=date&&MEM.stockData[k]&&Array.isArray(MEM.stockData[k].values);}).sort();
+  var loan=loanExcludeMode?LOAN_TOTAL():0;
+  var points=dates.map(function(k){return {d:k,v:getTotal(MEM.stockData[k])-loan};}).filter(function(p){return Number.isFinite(p.v);});
+  var header='<div class="asset-spark-label">최근 3개월</div>';
+  if(points.length<2)return '<div class="asset-spark">'+header+'<div class="asset-spark-empty">'+(points.length?'기록 1건':'기록 없음')+'</div></div>';
+  var low=Math.min.apply(null,points.map(function(p){return p.v;})),high=Math.max.apply(null,points.map(function(p){return p.v;}));
+  var spread=high-low, startT=Date.parse(points[0].d+'T00:00:00Z'),endT=Date.parse(points[points.length-1].d+'T00:00:00Z');
+  var xy=points.map(function(p){return [6+148*(Date.parse(p.d+'T00:00:00Z')-startT)/(endT-startT),spread?6+48*(high-p.v)/spread:30];});
+  var line=xy.map(function(p,i){return (i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2);}).join(' ');
+  var end=xy[xy.length-1],first=xy[0],change=points[points.length-1].v-points[0].v;
+  var color=change>0?'#e52d45':change<0?'#397fe8':'#8293a8';
+  var area=line+' L'+end[0].toFixed(2)+' 61 L'+first[0].toFixed(2)+' 61 Z';
+  var desc='최근 3개월 자산 기록 '+points.length+'건, '+points[0].d+' ~ '+points[points.length-1].d;
+  return '<div class="asset-spark">'+header+'<svg viewBox="0 0 160 65" role="img" aria-label="'+desc+'"><title>'+desc+'</title><defs><linearGradient id="assetSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity=".23"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#assetSparkFill)"/><path d="'+line+'" stroke="'+color+'" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+end[0]+'" cy="'+end[1]+'" r="4" fill="var(--asset-end-bg)" stroke="'+color+'" stroke-width="2"/></svg><div class="asset-spark-dates"><span>'+points[0].d.slice(5)+'</span><span>'+points[points.length-1].d.slice(5)+'</span></div></div>';
+}
+function fitAssetAmount(){
+  var el=document.querySelector('#kTot .asset-amount');if(!el||!el.clientWidth)return;
+  el.style.fontSize='';var size=parseFloat(getComputedStyle(el).fontSize);
+  if(el.scrollWidth>el.clientWidth)el.style.fontSize=Math.max(13,Math.floor(size*el.clientWidth/el.scrollWidth))+'px';
+}
+
 function drawKpi(entries){
   var c=document.getElementById('kpiGrid');
 
@@ -2204,15 +2230,21 @@ function drawKpi(entries){
   if(!deltaRev.length) previewHtml='<div style="font-size:11px;color:var(--text3);margin-top:6px">기록 없음</div>';
 
   c.innerHTML=
-    '<div class="kpi wide" id="kTot" style="position:relative">'+
-      '<div class="kpi-glow" style="background:rgba(200,160,106,.4);pointer-events:none"></div>'+
-      '<div class="asset-card-actions" style="position:absolute;right:10px;top:12px;display:flex;gap:5px;align-items:center">'+
-        '<button id="loanExclBtn" style="'+loanStyle+'font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;">'+loanTxt+'</button>'+
-        '<button id="loanEditBtn" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text2);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;">수정</button>'+
+    '<div class="kpi wide" id="kTot">'+
+      '<div class="asset-header">'+
+        '<div class="kpi-lbl">현재 총 자산</div>'+
+        '<div class="asset-card-actions">'+
+          '<button id="loanExclBtn" style="'+loanStyle+'font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;">'+loanTxt+'</button>'+
+          '<button id="loanEditBtn" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text2);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;">수정</button>'+
+        '</div>'+
       '</div>'+
-      '<div class="kpi-lbl" style="font-size:12px">현재 총 자산'+(loanExcludeMode?' <span style="font-size:10px;color:#E52D2D">(대출 -₩'+LOAN_TOTAL().toLocaleString('ko-KR')+')</span>':'')+'</div>'+
-      '<div class="kpi-val" style="padding-right:90px">'+fmtW(dispTotal)+'</div>'+
-      dDayHtml+
+      '<div class="asset-content"><div class="asset-main">'+
+        '<div class="kpi-val asset-amount">'+fmtW(dispTotal)+'</div>'+
+        '<div class="asset-change" style="color:'+dDayColor+'">'+(dDay>0?'▲ ':dDay<0?'▼ ':'')+(dDay===0?'₩0':fmtD(dDay))+
+        (total-dDay-(loanExcludeMode?LOAN_TOTAL():0)>0?' <span>'+ (dDay>0?'+':'')+(dDay/(total-dDay-(loanExcludeMode?LOAN_TOTAL():0))*100).toFixed(2)+'%</span>':'')+'</div>'+
+        '<div class="asset-detail">전일 대비 · '+curDs+(loanExcludeMode?' · 대출 제외':'')+'</div>'+
+        (dayP!==0?'<div class="asset-detail">당일 수익 실현 <strong style="color:'+(dayP>0?'#E52D2D':'#5B9BF8')+'">'+fmtW(dayP)+'</strong></div>':'')+
+      '</div>'+assetMiniChart(curDs)+'</div>'+
     '</div>'+
     '<div class="kpi" id="deltaHistCard" style="cursor:pointer;user-select:none" title="탭하면 전체 기록 확인">'+
       '<div class="kpi-glow" style="background:rgba(200,160,106,.15);pointer-events:none"></div>'+
@@ -2232,6 +2264,7 @@ function drawKpi(entries){
       '<div class="kpi-sub flat">'+dashYear+'년 '+(profitPeriod==='month'?(dashMonth+1)+'월 ':'')+'누적 합산</div>'+
     '</div>';
 
+  requestAnimationFrame(fitAssetAmount);
   /* 이벤트 연결 */
   var lb=c.querySelector('#loanExclBtn');
   if(lb) lb.onclick=function(){ loanExcludeMode=!loanExcludeMode; drawKpi(getMonthEntries()); };
@@ -3454,6 +3487,7 @@ function init(){
   pCalYear=calYear; pCalMonth2=calMonth; loadTheme(); buildCal(); buildGrid(); buildPCal(); renderDash(); renderHist();
   depCalYear=calYear; depCalMonth=calMonth; buildDepCal(); renderDepositCard();
   initResponsive();
+  window.addEventListener('resize',function(){requestAnimationFrame(fitAssetAmount);});
   if(MEM.scriptUrl){
     setDot('ing','Google Sheets 불러오는 중...');
     setTimeout(function(){ pullFromSheets(); }, 200);

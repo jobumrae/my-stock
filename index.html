@@ -952,6 +952,31 @@ body.phone-landscape{display:block;overflow:auto;min-height:100vh}
 .phone-landscape .hist-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
+
+/* Highlight the current total asset card only; preserve gain/loss colors. */
+@media screen {
+body #kTot.kpi{
+  background:linear-gradient(135deg,#143b65 0%,#102641 100%);
+  border:1px solid #38638f;
+  --text:#f5f9ff;--text2:#d1e4fa;--text3:#b4cce8;
+  --surface3:#244b73;--border2:#53779c;
+  box-shadow:0 4px 18px rgba(8,30,58,.25);
+}
+body.light-mode #kTot.kpi{
+  background:linear-gradient(135deg,#e4f0ff 0%,#d4e7ff 100%);
+  border:1px solid #b8d5fa;
+  --text:#142d50;--text2:#31557d;--text3:#42658d;
+  --surface3:#f0f6ff;--border2:#a9c8ed;
+  box-shadow:0 3px 14px rgba(49,130,246,.10);
+}
+body #kTot .kpi-glow{display:none}
+body #kTot>.kpi-lbl{color:var(--text2);font-weight:800}
+body #kTot>.kpi-val{color:var(--text);font-weight:800;padding-right:0!important;overflow-wrap:anywhere;white-space:normal}
+body #kTot>.asset-card-actions{position:static!important;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px}
+body #kTot #loanExclBtn,body #kTot #loanEditBtn{min-height:27px}
+body #kTot .asset-day-amounts>span{overflow-wrap:anywhere;min-width:0}
+}
+
 </style>
 </head>
 <body>
@@ -2181,7 +2206,7 @@ function drawKpi(entries){
   c.innerHTML=
     '<div class="kpi wide" id="kTot" style="position:relative">'+
       '<div class="kpi-glow" style="background:rgba(200,160,106,.4);pointer-events:none"></div>'+
-      '<div style="position:absolute;right:10px;top:12px;display:flex;gap:5px;align-items:center">'+
+      '<div class="asset-card-actions" style="position:absolute;right:10px;top:12px;display:flex;gap:5px;align-items:center">'+
         '<button id="loanExclBtn" style="'+loanStyle+'font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;">'+loanTxt+'</button>'+
         '<button id="loanEditBtn" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text2);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;">수정</button>'+
       '</div>'+

@@ -879,6 +879,71 @@ body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
 
 /* Keep the extra chart range control usable on narrow screens. */
 #r-dashboard .chart-type-btns{flex-wrap:wrap;max-width:100%}
+
+/* Light appearance: clean Korean fintech-inspired visual system, independent of dark themes. */
+@media screen {
+body.light-mode,body.ui-modern.light-mode{
+  color-scheme:light;--bg:#f2f4f6;--bg2:#f2f4f6;--surface:#fff;--surface2:#f2f4f6;--surface3:#e8edf2;
+  --border:rgba(25,31,40,.07);--border2:rgba(25,31,40,.13);
+  --text:#191f28;--text2:#4e5968;--text3:#697684;
+  --accent:#3182f6;--accent2:#3182f6;--up:#16834b;--down:#d43b45;
+  --amt-up:#e14349;--amt-down:#2673db;--ki:#946200;--to:#2272da;--ko:#16834b;--ye:#7954bb;
+  --glow-ki:#fff7e6;--glow-to:#eaf3ff;--glow-ko:#e8f7ef;--glow-ye:#f3edfc;
+  --card-radius:18px;--shadow:0 2px 10px rgba(25,31,40,.035);
+  font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',system-ui,sans-serif
+}
+.light-mode .topbar{background:#fff;box-shadow:none;border-bottom:1px solid #f2f4f6}
+.light-mode .brand h1{font-size:18px;letter-spacing:-.7px;font-weight:800}
+.light-mode .left{border-color:#e8edf2}
+.light-mode .cal-card,.light-mode .kpi,.light-mode .cbox,.light-mode .tbox,.light-mode .deposit-card,.light-mode .bpill,.light-mode .hist-entry{background:#fff;border-color:transparent;border-radius:18px;box-shadow:var(--shadow)}
+.light-mode.ui-modern .kpi.wide{background:#fff}
+.light-mode .kpi-glow{display:none}
+.light-mode .kpi-val,.light-mode .kpi-sub,.light-mode .bpill-val,.light-mode .bpill-delta,.light-mode .acc-input,.light-mode .ye-input,.light-mode .hist-date,.light-mode .hist-total{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.35px}
+.light-mode .kpi-val,.light-mode .bpill-val{font-weight:800}
+.light-mode .kpi-lbl,.light-mode .bpill-lbl,.light-mode .sec-hdr{letter-spacing:0;text-transform:none}
+.light-mode .bpill-val{color:var(--text)}
+.light-mode .acc-row{background:#fff;border-color:transparent;border-radius:12px}
+.light-mode .acc-input,.light-mode .ye-input,.light-mode .url-inp{background:#f2f4f6;color:#191f28;border:1px solid transparent;border-radius:10px}
+.light-mode .acc-input::placeholder,.light-mode .ye-input::placeholder{color:#8994a0}
+.light-mode .acc-input:focus,.light-mode .ye-input:focus,.light-mode .url-inp:focus{border-color:var(--accent)}
+.light-mode .ye-row{background:#fff;border:0;border-radius:12px}
+.light-mode .save-btn,.light-mode .mbtn.pri{background:#3182f6;color:white;box-shadow:none;border-radius:12px}
+.light-mode .profit-save-btn{background:#e8f3ff;color:#1b64da;border-color:transparent;border-radius:12px}
+.light-mode .profit-save-btn:hover{background:#3182f6;color:#fff}
+.light-mode .deposit-save-btn{box-shadow:none;border-radius:12px}
+.light-mode .cal-day.selected{background:#3182f6!important;color:#fff!important;box-shadow:none}
+.light-mode .cal-day.has-data:not(.selected){background:#e8f7ef}
+.light-mode .cal-day{border-radius:10px}
+.light-mode .rtabs,.light-mode .chart-type-btns,.light-mode .day-nav{background:#e8edf2;border:0;border-radius:12px}
+.light-mode .rtab,.light-mode .ct-btn{border-radius:9px}
+.light-mode .rtab.on,.light-mode .ct-btn.on{background:#fff;color:#1b64da;box-shadow:0 1px 3px rgba(25,31,40,.07)}
+.light-mode .tc-ym-pill.active{background:#e8f3ff;color:#1b64da;border-color:transparent}
+.light-mode .tcm-item.tcm-sel{color:#fff}
+.light-mode .sync-pill,.light-mode .sync-btn,.light-mode .pc-theme-btn,.light-mode .hide-amt-btn{border-radius:999px;background:#f2f4f6;border-color:transparent}
+.light-mode .pc-style-btn[aria-pressed="true"]{background:#e8f3ff;color:#1b64da}
+.light-mode .hist-hdr,.light-mode .tbox thead th{background:#f8f9fb}
+.light-mode .hist-del,.light-mode .mbtn.dan{color:#d43b45}
+.light-mode .modal{background:#fff;border:0;border-radius:22px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+.light-mode .overlay{background:rgba(25,31,40,.36)}
+.light-mode .loader{background:rgba(242,244,246,.9)}
+.light-mode .mob-nav{background:#fff;background:rgba(255,255,255,.94);border-top:1px solid #e8edf2;box-shadow:0 -3px 14px rgba(25,31,40,.035)}
+.light-mode .mob-tab{color:#697684}
+.light-mode .mob-tab.on{background:#e8f3ff;color:#1b64da;border-radius:12px}
+.light-mode .modern-icon{display:block;width:22px;height:22px;flex:none}
+.light-mode .legacy-icon{display:none}
+.light-mode button:focus-visible{outline:2px solid #3182f6;outline-offset:2px}
+}
+@media screen and (max-width:768px){
+.light-mode .mob-tab{flex:1;min-width:0;min-height:48px;padding:6px 2px;font-size:10px}
+.light-mode .mob-nav-inner{gap:4px;padding:0 8px}
+.light-mode .acc-input,.light-mode .ye-input,.light-mode .url-inp{font-size:16px}
+.light-mode .acc-row{min-height:44px}
+.light-mode .save-btn,.light-mode .profit-save-btn{min-height:44px}
+.light-mode .brand h1{font-size:17px}
+.light-mode .sync-pill{min-width:0;max-width:42vw}
+.light-mode #stxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
 </style>
 </head>
 <body>
@@ -2630,7 +2695,7 @@ function drawTotalChart(entries){
   /* ── 전체 기록 모드 ── */
   if(totalRange==='all'){
     var allEnt=getAllEntries();
-    if(allEnt.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+    if(allEnt.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
     var tots2=allEnt.map(function(e){return getTotal(e[1]);});
     /* x축 라벨: 월 경계에서만 YYYY-MM, 아니면 DD */
     var labs2=allEnt.map(function(e,i){
@@ -2649,25 +2714,25 @@ function drawTotalChart(entries){
         var x2=pL+(k2/n2)*cw2+(cw2/n2-bw2)/2;
         var bh2=Math.max(2,((tots2[k2]-mnA2)/rng2)*ch2);
         var g2a=ctx.createLinearGradient(0,h-pB-bh2,0,h-pB);
-        g2a.addColorStop(0,'rgba(74,222,128,.85)');g2a.addColorStop(1,'rgba(74,222,128,.22)');
+        g2a.addColorStop(0,(isLightMode?'rgba(49,130,246,.85)':'rgba(74,222,128,.85)'));g2a.addColorStop(1,(isLightMode?'rgba(49,130,246,.22)':'rgba(74,222,128,.22)'));
         ctx.fillStyle=g2a;
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x2,h-pB-bh2,bw2,bh2,[2,2,0,0]);ctx.fill();}else ctx.fillRect(x2,h-pB-bh2,bw2,bh2);
-        if(k2%step2===0||k2===n2-1){ctx.fillStyle='#5a5878';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[k2],x2+bw2/2,h-6);}
+        if(k2%step2===0||k2===n2-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[k2],x2+bw2/2,h-6);}
       }
     } else {
       var xf2=function(i){return pL+(i/(n2-1))*cw2;};
       var yf2=function(v){return pT+ch2-((v-mnA2)/rng2)*ch2;};
       var gFill=ctx.createLinearGradient(0,pT,0,pT+ch2);
-      gFill.addColorStop(0,'rgba(74,222,128,.18)');gFill.addColorStop(1,'rgba(74,222,128,0)');
+      gFill.addColorStop(0,(isLightMode?'rgba(49,130,246,.18)':'rgba(74,222,128,.18)'));gFill.addColorStop(1,(isLightMode?'rgba(49,130,246,0)':'rgba(74,222,128,0)'));
       ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
       for(var la=1;la<n2;la++) ctx.lineTo(xf2(la),yf2(tots2[la]));
       ctx.lineTo(xf2(n2-1),h-pB);ctx.lineTo(xf2(0),h-pB);ctx.closePath();ctx.fillStyle=gFill;ctx.fill();
       ctx.beginPath();ctx.moveTo(xf2(0),yf2(tots2[0]));
       for(var lb=1;lb<n2;lb++) ctx.lineTo(xf2(lb),yf2(tots2[lb]));
-      ctx.strokeStyle='#4ade80';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+      ctx.strokeStyle=(isLightMode?'#3182f6':'#4ade80');ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
       for(var lc=0;lc<n2;lc++){
-        ctx.beginPath();ctx.arc(xf2(lc),yf2(tots2[lc]),2.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();
-        if(lc%step2===0||lc===n2-1){ctx.fillStyle='#5a5878';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[lc],xf2(lc),h-6);}
+        ctx.beginPath();ctx.arc(xf2(lc),yf2(tots2[lc]),2.5,0,Math.PI*2);ctx.fillStyle=(isLightMode?'#3182f6':'#4ade80');ctx.fill();
+        if(lc%step2===0||lc===n2-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs2[lc],xf2(lc),h-6);}
       }
     }
     return;
@@ -2685,13 +2750,13 @@ function drawTotalChart(entries){
     var fullDays=getFullWeekdayEntriesFor(tcY, tcM);
     chartData=fullDays.map(function(item){ return {label:item[0].slice(8), value:item[1]?getTotal(item[1]):null}; });
   } else {
-    if(monthEntries.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+    if(monthEntries.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
     chartData=monthEntries.map(function(item){ return {label:item[0].slice(8), value:getTotal(item[1])}; });
   }
 
   var tots=chartData.map(function(d){return d.value;}), labs=chartData.map(function(d){return d.label;});
   var validTots=tots.filter(function(v){return v!==null;});
-  if(validTots.length<2){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+  if(validTots.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
   var mn=validTots[0],mx=validTots[0];
   for(var j=0;j<validTots.length;j++){if(validTots[j]<mn)mn=validTots[j];if(validTots[j]>mx)mx=validTots[j];}
   var pad=Math.max((mx-mn)*0.3,mx*0.05),mnA=Math.max(0,mn-pad),rng=mx-mnA||1;
@@ -2720,11 +2785,11 @@ function drawTotalChart(entries){
       } else {
         var bh=Math.max(3,((tots[k]-mnA)/rng)*ch);
         var g=ctx.createLinearGradient(0,h-pB-bh,0,h-pB);
-        g.addColorStop(0,'rgba(74,222,128,.85)');g.addColorStop(1,'rgba(74,222,128,.22)');
+        g.addColorStop(0,(isLightMode?'rgba(49,130,246,.85)':'rgba(74,222,128,.85)'));g.addColorStop(1,(isLightMode?'rgba(49,130,246,.22)':'rgba(74,222,128,.22)'));
         ctx.fillStyle=g;
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-pB-bh,bw,bh,[3,3,0,0]);ctx.fill();}else ctx.fillRect(x,h-pB-bh,bw,bh);
       }
-      if(labelAt(k)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
+      if(labelAt(k)){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
     }
   } else {
     var xf=function(i){return pL+(i/(n-1||1))*cw;};
@@ -2733,7 +2798,7 @@ function drawTotalChart(entries){
     for(var fi=0;fi<n;fi++){if(tots[fi]!==null){firstValid=fi;break;}}
     if(firstValid!==null){
       var g2=ctx.createLinearGradient(0,pT,0,pT+ch);
-      g2.addColorStop(0,'rgba(74,222,128,.18)');g2.addColorStop(1,'rgba(74,222,128,0)');
+      g2.addColorStop(0,(isLightMode?'rgba(49,130,246,.18)':'rgba(74,222,128,.18)'));g2.addColorStop(1,(isLightMode?'rgba(49,130,246,0)':'rgba(74,222,128,0)'));
       ctx.beginPath();
       var started=false;
       for(var l=0;l<n;l++){
@@ -2747,10 +2812,10 @@ function drawTotalChart(entries){
         if(tots[m]===null){started=false;continue;}
         if(!started){ctx.moveTo(xf(m),yf(tots[m]));started=true;}else ctx.lineTo(xf(m),yf(tots[m]));
       }
-      ctx.strokeStyle='#4ade80';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+      ctx.strokeStyle=(isLightMode?'#3182f6':'#4ade80');ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
       for(var nn=0;nn<n;nn++){
-        if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),totalRange==='year'?Math.max(.7,Math.min(1.8,cw/n*.45)):totalRange==='three'?2:3.5,0,Math.PI*2);ctx.fillStyle='#4ade80';ctx.fill();}
-        if(labelAt(nn)){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
+        if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),totalRange==='year'?Math.max(.7,Math.min(1.8,cw/n*.45)):totalRange==='three'?2:3.5,0,Math.PI*2);ctx.fillStyle=(isLightMode?'#3182f6':'#4ade80');ctx.fill();}
+        if(labelAt(nn)){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
       }
     }
   }
@@ -2774,12 +2839,12 @@ function drawDeltaChart(entries){
       else { chartVals.push(profitKeys.length&&fd<=profitKeys[profitKeys.length-1]?running:null); }
     }
   } else {
-    if(!profitKeys.length){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+    if(!profitKeys.length){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
     chartVals=[]; chartLabs=[]; var cum=0;
     for(var pi=0;pi<profitKeys.length;pi++){ cum+=Number(dailyProfits[profitKeys[pi]]); chartVals.push(cum); chartLabs.push(profitKeys[pi].slice(8)); }
   }
   var validVals=chartVals.filter(function(v){return v!==null;});
-  if(!validVals.length){ctx.fillStyle='#5a5878';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+  if(!validVals.length){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
 
   /* ── 당일 막대 모드 ── */
   if(profitBarMode){
@@ -2802,14 +2867,14 @@ function drawDeltaChart(entries){
     var bmxA=1; for(var bj=0;bj<validBar.length;bj++) if(Math.abs(validBar[bj])>bmxA) bmxA=Math.abs(validBar[bj]);
     var bpT=10,bpB=26,bpL=6,bpR=6,bcw=w-bpL-bpR,bch=h-bpT-bpB,bmidY=bpT+bch/2;
     var bmaxH=bch/2*0.85, bnn=barVals.length, bstep=Math.max(1,Math.floor(bnn/8));
-    ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.strokeStyle=(isLightMode?'rgba(25,31,40,.15)':'rgba(255,255,255,.1)');ctx.lineWidth=1;ctx.setLineDash([3,3]);
     ctx.beginPath();ctx.moveTo(bpL,bmidY);ctx.lineTo(w-bpR,bmidY);ctx.stroke();
     ctx.setLineDash([]);
     var bbw=Math.max(4,bcw/bnn-2);
     for(var bk=0;bk<bnn;bk++){
       var bx=bpL+(bk/bnn)*bcw+(bcw/bnn-bbw)/2;
       if(barVals[bk]===null||barVals[bk]===0){
-        if(bk%bstep===0||bk===bnn-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+        if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
         continue;
       }
       var bbh=Math.max(2,(Math.abs(barVals[bk])/bmxA)*bmaxH);
@@ -2827,11 +2892,11 @@ function drawDeltaChart(entries){
         if(bisUp) ctx.fillRect(bx,bmidY-bbh,bbw,bbh);
         else ctx.fillRect(bx,bmidY,bbw,bbh);
       }
-      if(bk%bstep===0||bk===bnn-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+      if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
     }
     document.getElementById('dleg').innerHTML=
-      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:2px;background:#E52D2D"></div>당일 수익 +</div>'+
-      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:2px;background:#5B9BF8"></div>당일 수익 -</div>';
+      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:2px;background:#E52D2D"></div>당일 수익 +</div>'+
+      '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:2px;background:#5B9BF8"></div>당일 수익 -</div>';
     /* 바 툴팁 */
     bindDeltaTooltip(barVals, barLabs, bpL, bcw, bnn);
     return;
@@ -2844,7 +2909,7 @@ function drawDeltaChart(entries){
   var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
   var n=chartVals.length, step=Math.max(1,Math.floor(n/8));
   var zeroY=pT+ch-((0-mnA)/rng)*ch;
-  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.strokeStyle=(isLightMode?'rgba(25,31,40,.15)':'rgba(255,255,255,.1)');ctx.lineWidth=1;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(pL,zeroY);ctx.lineTo(w-pR,zeroY);ctx.stroke();
   ctx.setLineDash([]);
   var xf=function(i){return pL+(i/(n-1||1))*cw;};
@@ -2865,15 +2930,15 @@ function drawDeltaChart(entries){
     ctx.lineTo(xf(lastV),zeroY);ctx.lineTo(xf(firstV),zeroY);ctx.closePath();ctx.fillStyle=gDn;ctx.fill();
     ctx.beginPath();st=false;
     for(var m=0;m<n;m++){if(chartVals[m]===null){st=false;continue;}if(!st){ctx.moveTo(xf(m),yf(chartVals[m]));st=true;}else ctx.lineTo(xf(m),yf(chartVals[m]));}
-    ctx.strokeStyle='rgba(74,222,128,.85)';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+    ctx.strokeStyle=(isLightMode?'rgba(49,130,246,.85)':'rgba(74,222,128,.85)');ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
     for(var nn2=0;nn2<n;nn2++){
       if(chartVals[nn2]!==null){var col=chartVals[nn2]>=0?'#E52D2D':'#5B9BF8';ctx.beginPath();ctx.arc(xf(nn2),yf(chartVals[nn2]),3.5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();}
-      if(nn2%step===0||nn2===n-1){ctx.fillStyle='#5a5878';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(chartLabs[nn2],xf(nn2),h-8);}
+      if(nn2%step===0||nn2===n-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(chartLabs[nn2],xf(nn2),h-8);}
     }
   }
   document.getElementById('dleg').innerHTML=
-    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:#E52D2D"></div>누적 수익 +</div>'+
-    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#9896b8"><div style="width:8px;height:8px;border-radius:50%;background:#5B9BF8"></div>누적 수익 -</div>';
+    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:50%;background:#E52D2D"></div>누적 수익 +</div>'+
+    '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:50%;background:#5B9BF8"></div>누적 수익 -</div>';
 }
 
 function drawAccTable(entries){
@@ -3320,8 +3385,10 @@ function applyTheme(mode){
   if(pb) pb.textContent=isLightMode?'☀️ 라이트':'🌙 다크';
   var bd=document.getElementById('btnDark'), bl=document.getElementById('btnLight');
   if(bd){ bd.style.background=isLightMode?'var(--surface2)':'var(--accent)'; bd.style.color=isLightMode?'var(--text2)':'#111'; }
-  if(bl){ bl.style.background=isLightMode?'var(--accent)':'var(--surface2)'; bl.style.color=isLightMode?'#111':'var(--text2)'; }
+  if(bl){ bl.style.background=isLightMode?'var(--accent)':'var(--surface2)'; bl.style.color=isLightMode?'#fff':'var(--text2)'; }
   try{ localStorage.setItem('themeMode',mode); }catch(e){}
+  var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',isLightMode?'#f2f4f6':'#0f0f13');
+  requestAnimationFrame(function(){var ent=getMonthEntries();drawTotalChart(ent);drawDeltaChart(ent);});
 }
 function setTheme(mode){ applyTheme(mode); }
 function toggleTheme(){ applyTheme(isLightMode?'dark':'light'); }

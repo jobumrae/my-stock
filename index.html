@@ -773,6 +773,72 @@ tbody tr:last-child td { border-bottom:none; }
   box-shadow:0 2px 6px rgba(88,166,255,.35);
 }
 .pcal-day.ptoday { outline:1.5px solid var(--accent); outline-offset:-1.5px; }
+
+/* Optional Modern interface: styling only; keep original layout and data logic. */
+.ui-style-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.ui-style-option{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:12px;border:1px solid var(--border2);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.ui-style-option[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ui-style-option strong{font-size:12px}
+.ui-style-option small{font-size:10px;line-height:1.45;color:var(--text2)}
+.ui-preview{width:100%;height:39px;display:grid;grid-template-columns:24% 1fr;gap:3px;padding:4px;background:var(--bg);border-radius:6px;overflow:hidden}
+.ui-preview i{background:var(--surface3);border-radius:3px}
+.ui-preview b{display:grid;grid-template-rows:1fr 1fr;gap:3px}
+.ui-preview b i:first-child{background:var(--accent);opacity:.65}
+.ui-preview.modern{border-radius:10px;gap:5px;padding:5px}
+.ui-preview.modern i{border-radius:6px}
+.modern-icon{display:none}
+@media screen {
+body.ui-modern{--card-radius:16px;--shadow:0 3px 14px rgba(0,0,0,.13);font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',system-ui,sans-serif}
+body.ui-modern.light-mode{--shadow:0 4px 18px rgba(24,39,75,.06)}
+.ui-modern .topbar{box-shadow:none;background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ui-modern .brand h1{font-weight:800;letter-spacing:-.6px}
+.ui-modern .sync-pill,.ui-modern .pc-theme-btn,.ui-modern .sync-btn,.ui-modern .hide-amt-btn{border-radius:999px}
+.ui-modern .cal-card,.ui-modern .kpi,.ui-modern .cbox,.ui-modern .tbox,.ui-modern .deposit-card,.ui-modern .bpill{border-radius:var(--card-radius);box-shadow:var(--shadow)}
+.ui-modern .kpi-glow{opacity:.55}
+.ui-modern .kpi-val,.ui-modern .bpill-val,.ui-modern .kpi-sub,.ui-modern .bpill-delta,.ui-modern .acc-input,.ui-modern .ye-input{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.45px}
+.ui-modern .kpi-val,.ui-modern .bpill-val{font-weight:800}
+.ui-modern .kpi-lbl,.ui-modern .bpill-lbl,.ui-modern .sec-hdr{letter-spacing:0;color:var(--text2);text-transform:none}
+.ui-modern .acc-row{border-radius:10px}
+.ui-modern .acc-input,.ui-modern .ye-input,.ui-modern .url-inp{border-radius:10px}
+.ui-modern .save-btn,.ui-modern .profit-save-btn,.ui-modern .deposit-save-btn,.ui-modern .mbtn{border-radius:12px;box-shadow:none}
+.ui-modern .cal-day{border-radius:9px}
+.ui-modern .rtabs,.ui-modern .chart-type-btns,.ui-modern .day-nav{border-radius:12px}
+.ui-modern .rtab,.ui-modern .ct-btn{border-radius:9px}
+.ui-modern .rtab.on,.ui-modern .ct-btn.on{box-shadow:none}
+.ui-modern .tbox tbody tr:hover{background:var(--surface2)}
+.ui-modern .modal{border-radius:22px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.ui-modern button:focus-visible,.ui-style-option:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ui-modern .modern-icon{display:block;width:22px;height:22px;flex:none}
+.ui-modern .legacy-icon{display:none}
+}
+@media screen and (max-width:768px) {
+.ui-modern .topbar{position:sticky;top:0;z-index:50}
+.ui-modern .brand h1{font-size:18px}
+.ui-modern .topbar .sync-btn{font-size:11px}
+.ui-modern .sync-pill{max-width:42vw;min-width:0}
+.ui-modern #stxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-modern .right-inner,.ui-modern .left-inner{padding-left:14px;padding-right:14px}
+.ui-modern .kpi-grid,.ui-modern .broker-pills,.ui-modern .chart-row{gap:10px}
+.ui-modern .kpi,.ui-modern .bpill{padding:13px 12px}
+.ui-modern .kpi-val,.ui-modern .bpill-val{font-size:clamp(15px,4.4vw,21px)}
+.ui-modern .kpi-lbl,.ui-modern .bpill-lbl{font-size:11px}
+.ui-modern .cbox{padding:14px}
+.ui-modern .cbox-hdr{flex-wrap:wrap;gap:6px}
+.ui-modern .cbox-hdr>div{min-width:0;max-width:100%}
+.ui-modern .chart-type-btns{flex-wrap:wrap}
+.ui-modern .acc-row{min-height:44px}
+.ui-modern .acc-input,.ui-modern .ye-input,.ui-modern .url-inp{font-size:16px}
+.ui-modern .save-btn,.ui-modern .profit-save-btn,.ui-modern .deposit-save-btn{min-height:46px}
+.ui-modern .cal-nav button,.ui-modern .month-row button.nav{min-width:32px;min-height:32px}
+.ui-modern .mob-nav{background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);padding:7px 8px max(7px,env(safe-area-inset-bottom));border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.ui-modern .mob-nav-inner{gap:4px}
+.ui-modern .mob-tab{flex:1;min-width:0;min-height:48px;padding:6px 2px;font-size:10px;color:var(--text2);border-radius:13px;gap:4px}
+.ui-modern .mob-tab.on{color:var(--accent);background:var(--surface2);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.ui-modern .left,.ui-modern .right{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.ui-modern .modal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);padding:20px}
+}
+@media (prefers-reduced-motion:reduce){.ui-modern button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -814,6 +880,15 @@ tbody tr:last-child td { border-bottom:none; }
       <button class="mbtn pri" style="width:100%" onclick="migrateAndResave()">🔄 새 형식으로 Sheets에 재저장</button>
     </div>
     <div style="height:1px;background:var(--border);margin:18px 0"></div>
+
+    <!-- Interface style (independent of theme and account data) -->
+    <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">인터페이스 디자인</div>
+    <div style="font-size:11px;color:var(--text2);line-height:1.5">기존 레이아웃과 기능은 유지하고 화면 스타일만 변경합니다.</div>
+    <div class="ui-style-picker" role="group" aria-label="인터페이스 디자인">
+      <button type="button" id="uiClassic" class="ui-style-option" aria-pressed="true" onclick="setInterfaceStyle('classic')"><span class="ui-preview" aria-hidden="true"><i></i><b><i></i><i></i></b></span><strong>클래식</strong><small>기존 인터페이스</small></button>
+      <button type="button" id="uiModern" class="ui-style-option" aria-pressed="false" onclick="setInterfaceStyle('modern')"><span class="ui-preview modern" aria-hidden="true"><i></i><b><i></i><i></i></b></span><strong>모던 모바일</strong><small>카드 · 심플 아이콘 · 터치 최적화</small></button>
+    </div>
+    <div style="height:1px;background:var(--border);margin:14px 0"></div>
     <!-- 컬러 테마 -->
     <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">컬러 테마</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
@@ -1077,16 +1152,16 @@ tbody tr:last-child td { border-bottom:none; }
 <div class="mob-nav" id="mobNav">
   <div class="mob-nav-inner">
     <button class="mob-tab" id="mt-input" onclick="mobGo('input')">
-      <span class="mico">✏️</span>입력
+      <span class="mico legacy-icon">✏️</span><svg class="modern-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15z"/></svg>입력
     </button>
     <button class="mob-tab on" id="mt-dashboard" onclick="mobGo('dashboard')">
-      <span class="mico">📊</span>대시보드
+      <span class="mico legacy-icon">📊</span><svg class="modern-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16v-4m5 4V8m5 8v-6"/></svg>대시보드
     </button>
     <button class="mob-tab" id="mt-history" onclick="mobGo('history')">
-      <span class="mico">📋</span>기록
+      <span class="mico legacy-icon">📋</span><svg class="modern-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h4"/></svg>기록
     </button>
     <button class="mob-tab" id="mt-settings" onclick="openSettings()">
-      <span class="mico">⚙️</span>설정
+      <span class="mico legacy-icon">⚙️</span><svg class="modern-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 2.5-2 .9-2.1-1.4-2.4 4.1 2 1.6v2.6l-2 1.6 2.4 4.1 2.1-1.4 2 .9.5 2.5h4l.5-2.5 2-.9 2.1 1.4 2.4-4.1-2-1.6v-2.6l2-1.6-2.4-4.1-2.1 1.4-2-.9L14 3z"/></svg>설정
     </button>
   </div>
 </div>
@@ -3168,7 +3243,25 @@ function applyBrightness(val){
   var lbl=document.getElementById('brightnessVal'); if(lbl) lbl.textContent=val+'%';
   try{ localStorage.setItem('brightness',val); }catch(e){}
 }
+
+/* UI preference only; no changes to account or synchronization storage. */
+function setInterfaceStyle(style, redraw){
+  var modern=style==='modern';
+  document.body.classList.toggle('ui-modern',modern);
+  var classicBtn=document.getElementById('uiClassic'), modernBtn=document.getElementById('uiModern');
+  if(classicBtn) classicBtn.setAttribute('aria-pressed',String(!modern));
+  if(modernBtn) modernBtn.setAttribute('aria-pressed',String(modern));
+  try{localStorage.setItem('interfaceStyle',modern?'modern':'classic');}catch(e){}
+  if(redraw!==false){requestAnimationFrame(function(){var ent=getMonthEntries();drawTotalChart(ent);drawDeltaChart(ent);});}
+}
+function loadInterfaceStyle(){
+  var style='classic';
+  try{style=localStorage.getItem('interfaceStyle')||'classic';}catch(e){}
+  setInterfaceStyle(style,false);
+}
+
 function loadTheme(){
+  loadInterfaceStyle();
   try{
     var ct=localStorage.getItem('colorTheme'); if(ct) applyColorTheme(ct);
     var t=localStorage.getItem('themeMode'); if(t==='light') applyTheme('light');

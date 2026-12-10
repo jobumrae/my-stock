@@ -1054,6 +1054,15 @@ body #cvTotal{touch-action:pan-y;cursor:crosshair}
 body #totalTouchGuide{display:none;position:absolute;top:16px;bottom:26px;width:0;border-left:1px dashed var(--text2);pointer-events:none}
 }
 @media print{.total-touch-info,#totalTouchGuide{display:none!important}}
+@media screen{
+body .tbox .broker-sep td:nth-child(2),body .tbox .total-row td:nth-child(2){font-weight:900!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+body .tbox .broker-sep td:nth-child(2) .broker-total-amount,body .tbox .total-row td:nth-child(2) .broker-total-amount{display:inline-block;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
+body .tbox .broker-sep td,body .tbox .total-row td{padding-left:5px!important;padding-right:5px!important}
+body .tbox:has(#accTbody) col:nth-child(1){width:26%}
+body .tbox:has(#accTbody) col:nth-child(2){width:32%}
+body .tbox:has(#accTbody) col:nth-child(3){width:27%}
+body .tbox:has(#accTbody) col:nth-child(4){width:15%}
+}
 </style>
 </head>
 <body>
@@ -3042,6 +3051,22 @@ function drawDeltaChart(entries){
     '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:50%;background:#5B9BF8"></div>누적 수익 -</div>';
 }
 
+function fitBrokerTotals(){
+  document.querySelectorAll('#accTbody .broker-total-amount').forEach(function(el){
+    var td=el.parentElement;if(!td||!td.clientWidth)return;
+    el.style.removeProperty('font-size');
+    var cs=getComputedStyle(td), width=td.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-1;
+    var size=parseFloat(getComputedStyle(el).fontSize);
+    if(width<=0||!size)return;
+    if(el.getBoundingClientRect().width>width){
+      var lo=1,hi=size;
+      for(var i=0;i<12;i++){var mid=(lo+hi)/2;el.style.fontSize=mid+'px';if(el.getBoundingClientRect().width<=width)lo=mid;else hi=mid;}
+      el.style.fontSize=Math.floor(lo*10)/10+'px';
+    }
+  });
+}
+window.addEventListener('resize',function(){requestAnimationFrame(fitBrokerTotals);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBrokerTotals);
 function drawAccTable(entries){
   var tbody=document.getElementById('accTbody'),accDate=document.getElementById('accDate');
   if(!entries.length){tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:24px">데이터 없음</td></tr>';accDate.textContent='—';return;}
@@ -3053,7 +3078,7 @@ function drawAccTable(entries){
   for(var bi=0;bi<BROKERS.length;bi++){
     var br=BROKERS[bi],bt=0,bp=0;
     for(var ii=0;ii<br.indices.length;ii++){var ix=br.indices[ii];if(last.values&&last.values[ix])bt+=Number(last.values[ix])||0;if(prev&&prev.values&&prev.values[ix])bp+=Number(prev.values[ix])||0;}
-    html+='<tr class="broker-sep"><td><span class="nb '+br.nb+'">'+br.name+'</span></td><td>'+fmtW(bt)+'</td><td class="'+clsN(bt-bp)+'">'+fmtD(bt-bp)+'</td><td>'+(total?(bt/total*100).toFixed(1)+'%':'-')+'</td></tr>';
+    html+='<tr class="broker-sep"><td><span class="nb '+br.nb+'">'+br.name+'</span></td><td><span class="broker-total-amount">'+fmtW(bt)+'</span></td><td class="'+clsN(bt-bp)+'">'+fmtD(bt-bp)+'</td><td>'+(total?(bt/total*100).toFixed(1)+'%':'-')+'</td></tr>';
     for(var ii2=0;ii2<br.indices.length;ii2++){
       var idx2=br.indices[ii2];
       var val=last.values&&last.values[idx2]!==undefined&&last.values[idx2]!==''?Number(last.values[idx2])||0:0;
@@ -3064,9 +3089,10 @@ function drawAccTable(entries){
     }
   }
   var ye=getYe(last),yep=prev?getYe(prev):ye,yed=ye-yep;
-  html+='<tr class="broker-sep"><td><span class="nb nb-ye">일반 예수금</span></td><td>'+fmtW(ye)+'</td><td class="'+clsN(yed)+'">'+fmtD(yed)+'</td><td>'+(total?(ye/total*100).toFixed(1)+'%':'-')+'</td></tr>';
-  html+='<tr class="total-row"><td style="color:var(--accent);font-weight:800">총 자산</td><td>'+fmtW(total)+'</td><td class="'+clsN(total-(prev?getTotal(prev):total))+'">'+fmtD(total-(prev?getTotal(prev):total))+'</td><td>100%</td></tr>';
+  html+='<tr class="broker-sep"><td><span class="nb nb-ye">일반 예수금</span></td><td><span class="broker-total-amount">'+fmtW(ye)+'</span></td><td class="'+clsN(yed)+'">'+fmtD(yed)+'</td><td>'+(total?(ye/total*100).toFixed(1)+'%':'-')+'</td></tr>';
+  html+='<tr class="total-row"><td style="color:var(--accent);font-weight:800">총 자산</td><td><span class="broker-total-amount">'+fmtW(total)+'</span></td><td class="'+clsN(total-(prev?getTotal(prev):total))+'">'+fmtD(total-(prev?getTotal(prev):total))+'</td><td>100%</td></tr>';
   tbody.innerHTML=html;
+  requestAnimationFrame(fitBrokerTotals);
 }
 
 /* ═══════════════════════════════════

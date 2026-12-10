@@ -983,6 +983,17 @@ body #kTot .asset-amount{width:100%;min-width:0;white-space:nowrap!important;ove
 body #kTot .asset-amount-text{display:inline-block;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
 @media(max-width:480px){body #kTot .asset-content{grid-template-columns:minmax(0,2.4fr) minmax(65px,1fr)}}
 }
+@media screen{
+body #r-dashboard .total-chart-header{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+body #r-dashboard .total-chart-header .cbox-title{font-size:16px}
+body #r-dashboard .total-chart-controls{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-width:0}
+body #r-dashboard .total-chart-controls .tc-ym-pill{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:40px;font-size:15px;font-weight:800;padding:8px 10px}
+body #r-dashboard .total-chart-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box;max-width:none;gap:5px;padding:5px}
+body #r-dashboard .total-chart-menu .ct-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box;font-size:14px;font-weight:700;padding:8px 3px;white-space:nowrap;line-height:1.2;text-align:center;border-radius:8px}
+body #r-dashboard .total-chart-menu .ct-btn.on{background:#2563eb!important;color:#fff!important;box-shadow:none}
+body #r-dashboard .total-chart-menu .all-days-btn{border-left:0}
+@media(max-width:360px){body #r-dashboard .total-chart-menu .ct-btn{font-size:13px}}
+}
 </style>
 </head>
 <body>
@@ -1235,11 +1246,11 @@ body #kTot .asset-amount-text{display:inline-block;white-space:nowrap!important;
       <div class="chart-row">
         <!-- 총 자산 추이 -->
         <div class="cbox">
-          <div class="cbox-hdr">
+          <div class="cbox-hdr total-chart-header">
             <div class="cbox-title">총 자산 추이 <span class="period" id="cperiod1"></span></div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto">
+            <div class="total-chart-controls">
               <span class="tc-ym-pill" id="totalChartYmPill" onclick="showTotalChartMonthPicker()"></span>
-              <div class="chart-type-btns">
+              <div class="chart-type-btns total-chart-menu">
                 <button class="ct-btn on" id="totalRangeMonth" onclick="setTotalRange('month',this)">이번 달</button>
                 <button class="ct-btn" id="totalRangeThree" onclick="setTotalRange('three',this)">최근 3개월</button>
                 <button class="ct-btn" id="totalRangeYear" onclick="setTotalRange('year',this)">최근 1년</button>

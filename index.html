@@ -995,6 +995,56 @@ body #r-dashboard .total-chart-menu .all-days-btn{border-left:0}
 @container (max-width:400px){body #r-dashboard .total-chart-menu .ct-btn{letter-spacing:-.5px}body #r-dashboard .total-chart-controls .tc-ym-pill{letter-spacing:-.5px}}
 }
 
+
+/* Readability upgrade across both interface styles and themes. */
+@media screen{
+body .brand h1{font-size:20px!important;font-weight:800}
+body .month-lbl,body .cal-month,body .profit-cal-month,body .dep-cal-month{font-size:17px!important}
+body .day-lbl,body .rtab,body .sync-btn,body .pc-theme-btn,body .sec-hdr{font-size:14px!important}
+body .cal-dow,body .pcal-dow,body .dep-cal-grid .ch,body .cal-li{font-size:11px!important}
+body .cal-sel-bar .lbl,body .cal-sel-bar .val{font-size:13px}
+body .acc-name,body .ye-label{font-size:14px!important;font-weight:700}
+body .acc-num{font-size:11px}
+body .acc-input,body .ye-input{font-size:16px!important;min-height:32px;font-weight:600}
+body .kpi:not(#kTot),body .bpill{min-width:0}
+body .kpi:not(#kTot) .kpi-val,body .bpill-val{font-size:clamp(19px,3.5vw,25px)!important;font-weight:800;letter-spacing:-.65px;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+body .kpi:not(#kTot) .kpi-lbl,body .bpill-lbl,body .deposit-card-title{font-size:13px!important;font-weight:700;line-height:1.35}
+body .kpi-sub,body .bpill-delta{font-size:14px!important;white-space:normal;overflow-wrap:anywhere}
+body #kTot .asset-header .kpi-lbl{font-size:18px!important}
+body #kTot .asset-amount{font-size:clamp(29px,4.6vw,49px);font-weight:900!important}
+body #kTot .asset-change{font-size:clamp(15px,2.2vw,23px)}
+body #kTot .asset-detail,body #kTot .asset-spark-label{font-size:13px}
+body #kTot .asset-spark-dates{font-size:11px}
+body .cbox-title,body .tbox-title{font-size:17px!important;font-weight:800}
+body .cbox-title .period{font-size:12px!important}
+body .tbox-sub,body .deposit-sub,body .deposit-hist-btn{font-size:14px!important}
+body .deposit-total{font-size:24px!important;font-weight:800;overflow-wrap:anywhere}
+body .tbox table{font-size:14px}
+body .tbox thead th{font-size:12px;padding:9px 6px;white-space:normal;word-break:keep-all}
+body .tbox tbody td,body .tbox tbody td:not(:first-child){font-size:14px;padding:9px 6px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+body .tbox .broker-sep td:first-child{font-size:13px}
+body .hist-date,body .hist-total{font-size:16px}
+body .hist-blbl,body .hist-aname{font-size:12px}
+body .hist-aval{font-size:14px;overflow-wrap:anywhere}
+body .mob-tab{font-size:12px!important;font-weight:700}
+body .modal h2{font-size:19px}
+body .modal p,body .mbtn,body .merr,body .save-msg{font-size:14px}
+body .url-inp{font-size:16px}
+body #r-dashboard .total-chart-menu .ct-btn{font-size:clamp(9px,2.65cqi,15px);min-height:46px}
+body #r-dashboard .total-chart-controls .tc-ym-pill{font-size:clamp(10px,2.65cqi,16px);min-height:46px}
+@media(max-width:480px){
+ body .brand h1{font-size:18px!important}
+ body .sync-btn,body .pc-theme-btn{font-size:12px!important}
+ body .kpi:not(#kTot) .kpi-val,body .bpill-val{font-size:clamp(17px,5.1vw,23px)!important}
+ body .tbox tbody td,body .tbox tbody td:not(:first-child){font-size:12px;padding:9px 4px}
+ body .tbox thead th{font-size:11px;padding:8px 4px}
+ body #kTot .asset-amount{font-size:clamp(28px,8vw,39px)}
+ body #kTot .asset-change{font-size:15px}
+}
+body.phone-landscape .kpi:not(#kTot) .kpi-val,body.phone-landscape .bpill-val{font-size:clamp(15px,2.2vw,22px)!important}
+body.phone-landscape #kTot .asset-amount{font-size:clamp(25px,3.8vw,39px)}
+}
+
 </style>
 </head>
 <body>
@@ -2757,19 +2807,19 @@ function drawTotalChart(entries){
     var fullDays=getFullWeekdayEntriesFor(tcY, tcM);
     chartData=fullDays.map(function(item){ return {label:item[0].slice(8), value:item[1]?getTotal(item[1]):null}; });
   } else {
-    if(monthEntries.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+    if(monthEntries.length<2){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
     chartData=monthEntries.map(function(item){ return {label:item[0].slice(8), value:getTotal(item[1])}; });
   }
 
   var tots=chartData.map(function(d){return d.value;}), labs=chartData.map(function(d){return d.label;});
   var validTots=tots.filter(function(v){return v!==null;});
-  if(validTots.length<2){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+  if(validTots.length<2){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
   var mn=validTots[0],mx=validTots[0];
   for(var j=0;j<validTots.length;j++){if(validTots[j]<mn)mn=validTots[j];if(validTots[j]>mx)mx=validTots[j];}
   var pad=Math.max((mx-mn)*0.3,mx*0.05),mnA=Math.max(0,mn-pad),rng=mx-mnA||1;
   var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
   var n=tots.length;
-  var step=Math.max(1,Math.ceil(n/8));
+  var step=Math.max(1,Math.ceil(n/Math.max(2,Math.min(8,Math.floor(w/56)))));
   var labelAt=function(i){return i===0||i===n-1||i%step===0;};
   if(totalRange==='year'){
     var lastLabel=-1000, minLabelGap=Math.max(1,Math.ceil(38*n/Math.max(cw,1)));
@@ -2796,7 +2846,7 @@ function drawTotalChart(entries){
         ctx.fillStyle=g;
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-pB-bh,bw,bh,[3,3,0,0]);ctx.fill();}else ctx.fillRect(x,h-pB-bh,bw,bh);
       }
-      if(labelAt(k)){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
+      if(labelAt(k)){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(labs[k],x+bw/2,h-8);}
     }
   } else {
     var xf=function(i){return pL+(i/(n-1||1))*cw;};
@@ -2822,7 +2872,7 @@ function drawTotalChart(entries){
       ctx.strokeStyle=(isLightMode?'#3182f6':'#4ade80');ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
       for(var nn=0;nn<n;nn++){
         if(tots[nn]!==null){ctx.beginPath();ctx.arc(xf(nn),yf(tots[nn]),totalRange==='year'?Math.max(.7,Math.min(1.8,cw/n*.45)):totalRange==='three'?2:3.5,0,Math.PI*2);ctx.fillStyle=(isLightMode?'#3182f6':'#4ade80');ctx.fill();}
-        if(labelAt(nn)){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
+        if(labelAt(nn)){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(labs[nn],xf(nn),h-8);}
       }
     }
   }
@@ -2846,12 +2896,12 @@ function drawDeltaChart(entries){
       else { chartVals.push(profitKeys.length&&fd<=profitKeys[profitKeys.length-1]?running:null); }
     }
   } else {
-    if(!profitKeys.length){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+    if(!profitKeys.length){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
     chartVals=[]; chartLabs=[]; var cum=0;
     for(var pi=0;pi<profitKeys.length;pi++){ cum+=Number(dailyProfits[profitKeys[pi]]); chartVals.push(cum); chartLabs.push(profitKeys[pi].slice(8)); }
   }
   var validVals=chartVals.filter(function(v){return v!==null;});
-  if(!validVals.length){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
+  if(!validVals.length){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('실현 수익 데이터 없음',w/2,h/2);return;}
 
   /* ── 당일 막대 모드 ── */
   if(profitBarMode){
@@ -2881,7 +2931,7 @@ function drawDeltaChart(entries){
     for(var bk=0;bk<bnn;bk++){
       var bx=bpL+(bk/bnn)*bcw+(bcw/bnn-bbw)/2;
       if(barVals[bk]===null||barVals[bk]===0){
-        if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+        if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
         continue;
       }
       var bbh=Math.max(2,(Math.abs(barVals[bk])/bmxA)*bmaxH);
@@ -2899,7 +2949,7 @@ function drawDeltaChart(entries){
         if(bisUp) ctx.fillRect(bx,bmidY-bbh,bbw,bbh);
         else ctx.fillRect(bx,bmidY,bbw,bbh);
       }
-      if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
+      if(bk%bstep===0||bk===bnn-1){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(barLabs[bk],bx+bbw/2,h-8);}
     }
     document.getElementById('dleg').innerHTML=
       '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:2px;background:#E52D2D"></div>당일 수익 +</div>'+
@@ -2940,7 +2990,7 @@ function drawDeltaChart(entries){
     ctx.strokeStyle=(isLightMode?'rgba(49,130,246,.85)':'rgba(74,222,128,.85)');ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
     for(var nn2=0;nn2<n;nn2++){
       if(chartVals[nn2]!==null){var col=chartVals[nn2]>=0?'#E52D2D':'#5B9BF8';ctx.beginPath();ctx.arc(xf(nn2),yf(chartVals[nn2]),3.5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();}
-      if(nn2%step===0||nn2===n-1){ctx.fillStyle=(isLightMode?'#697684':'#5a5878');ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(chartLabs[nn2],xf(nn2),h-8);}
+      if(nn2%step===0||nn2===n-1){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(chartLabs[nn2],xf(nn2),h-8);}
     }
   }
   document.getElementById('dleg').innerHTML=

@@ -1045,6 +1045,15 @@ body.phone-landscape .kpi:not(#kTot) .kpi-val,body.phone-landscape .bpill-val{fo
 body.phone-landscape #kTot .asset-amount{font-size:clamp(25px,3.8vw,39px)}
 }
 
+@media screen{
+body .total-touch-info{margin:7px 0 10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;text-align:center;min-width:0}
+body #totalTouchDate{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:4px}
+body #totalTouchAmount{font-family:Arial,Pretendard,sans-serif;font-size:clamp(23px,6vw,36px);font-weight:900;letter-spacing:-.7px;line-height:1.2;color:var(--text);white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums}
+body .total-touch-canvas{position:relative}
+body #cvTotal{touch-action:pan-y;cursor:crosshair}
+body #totalTouchGuide{display:none;position:absolute;top:16px;bottom:26px;width:0;border-left:1px dashed var(--text2);pointer-events:none}
+}
+@media print{.total-touch-info,#totalTouchGuide{display:none!important}}
 </style>
 </head>
 <body>
@@ -1311,7 +1320,8 @@ body.phone-landscape #kTot .asset-amount{font-size:clamp(25px,3.8vw,39px)}
               </div>
             </div>
           </div>
-          <div class="chart-canvas-outer"><canvas id="cvTotal"></canvas></div>
+          <div class="total-touch-info" id="totalTouchInfo" aria-live="polite"><div id="totalTouchDate">그래프에서 날짜를 선택하세요</div><div id="totalTouchAmount">—</div></div>
+          <div class="chart-canvas-outer total-touch-canvas"><canvas id="cvTotal"></canvas><div id="totalTouchGuide" aria-hidden="true"></div></div>
         </div>
         <!-- 일별 증감 -->
         <div class="cbox" style="position:relative">
@@ -2791,6 +2801,39 @@ function getCtx(id){
   cv.width=w*dpr; cv.height=h*dpr; ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
   return {ctx:ctx,w:w,h:h};
 }
+
+var totalTouchState=null,totalTouchDateSelected=null,totalTouchDragging=false;
+function showTotalTouchIndex(index){
+  var st=totalTouchState, dateEl=document.getElementById('totalTouchDate'), amountEl=document.getElementById('totalTouchAmount'),guide=document.getElementById('totalTouchGuide');
+  if(!st||!st.data.length||index<0||index>=st.data.length){dateEl.textContent='그래프에서 날짜를 선택하세요';amountEl.textContent='—';guide.style.display='none';return;}
+  var d=st.data[index];totalTouchDateSelected=d.date;
+  dateEl.textContent=fmtDate(d.date)+' · 총 자산';
+  amountEl.textContent=d.value===null?'기록 없음':fmtW(d.value);
+  amountEl.style.removeProperty('font-size');
+  var base=parseFloat(getComputedStyle(amountEl).fontSize);
+  if(amountEl.clientWidth>0&&amountEl.scrollWidth>amountEl.clientWidth){amountEl.style.fontSize=Math.max(10,Math.floor(base*(amountEl.clientWidth-2)/amountEl.scrollWidth))+'px';}
+  guide.style.left=(100*(st.pL+(st.type==='bar'?(index+.5)/st.data.length:index/Math.max(1,st.data.length-1))*st.cw)/st.w)+'%';guide.style.display='block';
+}
+function updateTotalTouch(data,w,pL,cw,type){
+  totalTouchState={data:data,w:w,pL:pL,cw:cw,type:type};
+  var i=data.findIndex(function(d){return d.date===totalTouchDateSelected;});
+  if(i<0){for(var j=data.length-1;j>=0;j--)if(data[j].value!==null){i=j;break;}}
+  showTotalTouchIndex(i);
+}
+function initTotalTouch(){
+  var cv=document.getElementById('cvTotal');
+  function select(e){
+    var st=totalTouchState;if(!st||!st.data.length)return;
+    var rect=cv.getBoundingClientRect();if(!rect.width||st.cw<=0)return;
+    var x=((e.clientX-rect.left)/rect.width*st.w-st.pL)/st.cw;
+    var idx=st.type==='bar'?Math.floor(x*st.data.length):Math.round(x*Math.max(0,st.data.length-1));
+    showTotalTouchIndex(Math.min(st.data.length-1,Math.max(0,idx)));
+  }
+  cv.addEventListener('pointerdown',function(e){if(e.button!==0&&e.pointerType==='mouse')return;totalTouchDragging=true;select(e);try{cv.setPointerCapture(e.pointerId);}catch(err){}});
+  cv.addEventListener('pointermove',function(e){if(totalTouchDragging||e.pointerType==='mouse')select(e);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){cv.addEventListener(t,function(){totalTouchDragging=false;});});
+}
+
 function drawTotalChart(entries){
   updateTotalChartPeriod(); updateTotalRangeButtons();
   var r=getCtx('cvTotal'),ctx=r.ctx,w=r.w,h=r.h,type=chartTypes['total'];
@@ -2805,14 +2848,15 @@ function drawTotalChart(entries){
     chartData=getRecentMonthEntries(tcY,tcM,totalRange==='year'?12:3,showAllDays).map(function(item){return {label:item[0].slice(5).replace('-','/'),date:item[0],value:item[1]?getTotal(item[1]):null};});
   } else if(showAllDays){
     var fullDays=getFullWeekdayEntriesFor(tcY, tcM);
-    chartData=fullDays.map(function(item){ return {label:item[0].slice(8), value:item[1]?getTotal(item[1]):null}; });
+    chartData=fullDays.map(function(item){ return {label:item[0].slice(8), date:item[0], value:item[1]?getTotal(item[1]):null}; });
   } else {
-    if(monthEntries.length<2){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
-    chartData=monthEntries.map(function(item){ return {label:item[0].slice(8), value:getTotal(item[1])}; });
+
+    chartData=monthEntries.map(function(item){ return {label:item[0].slice(8), date:item[0], value:getTotal(item[1])}; });
   }
 
   var tots=chartData.map(function(d){return d.value;}), labs=chartData.map(function(d){return d.label;});
   var validTots=tots.filter(function(v){return v!==null;});
+  updateTotalTouch(chartData,w,10,Math.max(1,w-20),type);
   if(validTots.length<2){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
   var mn=validTots[0],mx=validTots[0];
   for(var j=0;j<validTots.length;j++){if(validTots[j]<mn)mn=validTots[j];if(validTots[j]>mx)mx=validTots[j];}
@@ -3576,6 +3620,7 @@ function init(){
   dashYear=calYear; dashMonth=calMonth; dashEntryIdx=-1;
   pCalYear=calYear; pCalMonth2=calMonth; loadTheme(); buildCal(); buildGrid(); buildPCal(); renderDash(); renderHist();
   depCalYear=calYear; depCalMonth=calMonth; buildDepCal(); renderDepositCard();
+  initTotalTouch();
   initResponsive();
   window.addEventListener('resize',function(){requestAnimationFrame(fitAssetAmount);});
   if(MEM.scriptUrl){

@@ -1399,13 +1399,12 @@ body .tbox:has(#accTbody) col:nth-child(4){width:15%}
 var MOB_TABS = ['input','dashboard','history'];
 /* Responsive navigation is defined once in the orientation section below. */
 var N=16; // Keep the 16-column Google Sheets schema for compatibility.
-var RETIRED_KO_ACCOUNT=14; // 한국투자증권 20%: retained in historical storage, excluded from active UI and totals.
 var DNAMES=['거래 1','거래 2','거래 3','20% 1','20% 2','20% 3','문자/단타','공짜 1','공짜 2','공짜 3','공짜 4','공짜 5','토스','거래','20%','공짜'];
 var COLORS=['#f59e0b','#fbbf24','#fcd34d','#fde68a','#fed7aa','#fdba74','#fb923c','#f97316','#fb8c1a','#fca040','#fcb900','#fda93a','#5B9BF8','#34d399','#6ee7b7','#a7f3d0'];
 var BROKERS=[
   {name:'키움증권',cls:'ki',nb:'nb-ki',hcls:'hbki',indices:[0,1,2,3,4,5,6,7,8,9,10,11]},
   {name:'토스증권',cls:'to',nb:'nb-to',hcls:'hbto',indices:[12]},
-  {name:'한국투자증권',cls:'ko',nb:'nb-ko',hcls:'hbko',indices:[13,15]}
+  {name:'한국투자증권',cls:'ko',nb:'nb-ko',hcls:'hbko',indices:[13,14,15]}
 ];
 
 /* ═══════════════════════════════════
@@ -1622,7 +1621,7 @@ function fmtDate(s){
 function getTotal(e){
   if(!e||!e.values) return 0;
   var sum=0;
-  for(var i=0;i<e.values.length;i++){ if(i===RETIRED_KO_ACCOUNT) continue; var v=e.values[i]; if(v!==''&&v!==null&&v!==undefined) sum+=Number(v)||0; }
+  for(var i=0;i<e.values.length;i++){ var v=e.values[i]; if(v!==''&&v!==null&&v!==undefined) sum+=Number(v)||0; }
   if(e.yesueum!==undefined&&e.yesueum!==''&&e.yesueum!==null) sum+=Number(e.yesueum)||0;
   return sum;
 }
@@ -1790,12 +1789,7 @@ function saveEntry(){
   if(!selectedDate){ alert('달력에서 날짜를 선택하세요.'); return; }
   if(!MEM.scriptUrl){ alert('Google Sheets URL을 먼저 연결하세요.'); openSettings(); return; }
   var names=MEM.stockNames, values=[];
-  var previousEntry=MEM.stockData[selectedDate];
-  for(var i=0;i<N;i++){
-    if(i===RETIRED_KO_ACCOUNT){
-      values.push(previousEntry&&previousEntry.values&&previousEntry.values[i]!=null?previousEntry.values[i]:'');
-    }else{ values.push(getRaw('v'+i)); }
-  }
+  for(var i=0;i<N;i++){ values.push(getRaw('v'+i)); }
   var yesueum=getRaw('yeInput');
   var msg=document.getElementById('smsg');
   msg.textContent='⏳ 저장 중...';

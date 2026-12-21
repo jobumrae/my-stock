@@ -1052,8 +1052,14 @@ body #totalTouchAmount{font-family:Arial,Pretendard,sans-serif;font-size:clamp(2
 body .total-touch-canvas{position:relative}
 body #cvTotal{touch-action:pan-y;cursor:crosshair}
 body #totalTouchGuide{display:none;position:absolute;top:16px;bottom:26px;width:0;border-left:1px dashed var(--text2);pointer-events:none}
+body #totalReferenceGuide{display:none;position:absolute;left:10px;right:10px;height:32px;transform:translateY(-50%);z-index:3;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;outline-offset:2px}
+body #totalReferenceGuide::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #f59e0b;pointer-events:none}
+body #totalReferenceGuide:focus-visible{outline:2px solid #f59e0b;border-radius:5px}
+body #totalReferenceAmount{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;background:#f59e0b;color:#271600;font-size:clamp(11px,3vw,13px);font-weight:800;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+body #totalReferenceDiff{margin-top:6px;color:var(--text2);font-size:13px;font-weight:700;min-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+body #totalReferenceDiff[hidden]{display:none!important}
 }
-@media print{.total-touch-info,#totalTouchGuide{display:none!important}}
+@media print{.total-touch-info,#totalTouchGuide,#totalReferenceGuide{display:none!important}}
 @media screen{
 body .tbox .broker-sep td:nth-child(2),body .tbox .total-row td:nth-child(2){font-weight:900!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 body .tbox .broker-sep td:nth-child(2) .broker-total-amount,body .tbox .total-row td:nth-child(2) .broker-total-amount{display:inline-block;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
@@ -1329,8 +1335,8 @@ body .tbox:has(#accTbody) col:nth-child(4){width:15%}
               </div>
             </div>
           </div>
-          <div class="total-touch-info" id="totalTouchInfo" aria-live="polite"><div id="totalTouchDate">그래프에서 날짜를 선택하세요</div><div id="totalTouchAmount">—</div></div>
-          <div class="chart-canvas-outer total-touch-canvas"><canvas id="cvTotal"></canvas><div id="totalTouchGuide" aria-hidden="true"></div></div>
+          <div class="total-touch-info" id="totalTouchInfo" aria-live="polite"><div id="totalTouchDate">그래프에서 날짜를 선택하세요</div><div id="totalTouchAmount">—</div><div id="totalReferenceDiff" hidden></div></div>
+          <div class="chart-canvas-outer total-touch-canvas"><canvas id="cvTotal"></canvas><div id="totalTouchGuide" aria-hidden="true"></div><div id="totalReferenceGuide" role="slider" tabindex="0" aria-label="자산 비교 기준금액" aria-orientation="vertical"><span id="totalReferenceAmount">↕ 기준 금액</span></div></div>
         </div>
         <!-- 일별 증감 -->
         <div class="cbox" style="position:relative">
@@ -2806,9 +2812,76 @@ function getCtx(id){
 }
 
 var totalTouchState=null,totalTouchDateSelected=null,totalTouchDragging=false;
+var totalReferenceScale=null,totalReferenceValue=null,totalReferencePointer=null;
+function refreshTotalReferenceDiff(){
+  var el=document.getElementById('totalReferenceDiff'),st=totalTouchState;
+  var d=st&&st.data.find(function(item){return item.date===totalTouchDateSelected;});
+  if(!totalReferenceScale||totalReferenceValue===null||!d||d.value===null){el.hidden=true;return;}
+  var diff=Math.round(d.value-totalReferenceValue);
+  el.textContent='기준선 대비 '+(diff===0?'₩0':fmtD(diff));
+  el.hidden=false;
+}
+function setTotalReferenceValue(value){
+  var st=totalReferenceScale;if(!st||!Number.isFinite(value))return;
+  var lo=Math.ceil(st.min),hi=Math.floor(st.max);
+  if(hi<lo)hi=lo;
+  totalReferenceValue=Math.min(hi,Math.max(lo,Math.round(value)));
+  var line=document.getElementById('totalReferenceGuide'),label=document.getElementById('totalReferenceAmount');
+  var y=st.top+st.height*(1-(totalReferenceValue-st.min)/(st.max-st.min||1));
+  line.style.top=y+'px';
+  line.style.display='block';
+  line.setAttribute('aria-valuemin',String(lo));
+  line.setAttribute('aria-valuemax',String(hi));
+  line.setAttribute('aria-valuenow',String(totalReferenceValue));
+  line.setAttribute('aria-valuetext',fmtW(totalReferenceValue));
+  label.textContent='↕ 기준 '+fmtW(totalReferenceValue);
+  refreshTotalReferenceDiff();
+}
+function updateTotalReference(scale,initialValue){
+  totalReferenceScale=scale;
+  if(!scale){
+    document.getElementById('totalReferenceGuide').style.display='none';
+    refreshTotalReferenceDiff();return;
+  }
+  setTotalReferenceValue(totalReferenceValue===null?initialValue:totalReferenceValue);
+}
+function initTotalReference(){
+  var line=document.getElementById('totalReferenceGuide'),cv=document.getElementById('cvTotal'),dragOffset=0;
+  function chartY(e){
+    var rect=cv.getBoundingClientRect();
+    return rect.height?(e.clientY-rect.top)*cv.parentElement.offsetHeight/rect.height:0;
+  }
+  line.addEventListener('pointerdown',function(e){
+    var st=totalReferenceScale;if(!st||totalReferencePointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+    e.preventDefault();e.stopPropagation();
+    totalReferencePointer=e.pointerId;
+    var y=st.top+st.height*(1-(totalReferenceValue-st.min)/(st.max-st.min||1));
+    dragOffset=chartY(e)-y;
+    try{line.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  line.addEventListener('pointermove',function(e){
+    var st=totalReferenceScale;if(!st||e.pointerId!==totalReferencePointer)return;
+    e.preventDefault();
+    var fraction=1-(chartY(e)-dragOffset-st.top)/st.height;
+    setTotalReferenceValue(st.min+fraction*(st.max-st.min));
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){
+    line.addEventListener(t,function(e){if(e.pointerId===totalReferencePointer)totalReferencePointer=null;});
+  });
+  line.addEventListener('keydown',function(e){
+    var st=totalReferenceScale;if(!st)return;
+    var step=Math.max(1,Math.round((st.max-st.min)/100)),next=totalReferenceValue;
+    if(e.key==='ArrowUp'||e.key==='ArrowRight')next+=step;
+    else if(e.key==='ArrowDown'||e.key==='ArrowLeft')next-=step;
+    else if(e.key==='Home')next=st.min;
+    else if(e.key==='End')next=st.max;
+    else return;
+    e.preventDefault();setTotalReferenceValue(next);
+  });
+}
 function showTotalTouchIndex(index){
   var st=totalTouchState, dateEl=document.getElementById('totalTouchDate'), amountEl=document.getElementById('totalTouchAmount'),guide=document.getElementById('totalTouchGuide');
-  if(!st||!st.data.length||index<0||index>=st.data.length){dateEl.textContent='그래프에서 날짜를 선택하세요';amountEl.textContent='—';guide.style.display='none';return;}
+  if(!st||!st.data.length||index<0||index>=st.data.length){dateEl.textContent='그래프에서 날짜를 선택하세요';amountEl.textContent='—';guide.style.display='none';totalTouchDateSelected=null;refreshTotalReferenceDiff();return;}
   var d=st.data[index];totalTouchDateSelected=d.date;
   dateEl.textContent=fmtDate(d.date)+' · 총 자산';
   amountEl.textContent=d.value===null?'기록 없음':fmtW(d.value);
@@ -2816,6 +2889,7 @@ function showTotalTouchIndex(index){
   var base=parseFloat(getComputedStyle(amountEl).fontSize);
   if(amountEl.clientWidth>0&&amountEl.scrollWidth>amountEl.clientWidth){amountEl.style.fontSize=Math.max(10,Math.floor(base*(amountEl.clientWidth-2)/amountEl.scrollWidth))+'px';}
   guide.style.left=(100*(st.pL+(st.type==='bar'?(index+.5)/st.data.length:index/Math.max(1,st.data.length-1))*st.cw)/st.w)+'%';guide.style.display='block';
+  refreshTotalReferenceDiff();
 }
 function updateTotalTouch(data,w,pL,cw,type){
   totalTouchState={data:data,w:w,pL:pL,cw:cw,type:type};
@@ -2860,11 +2934,12 @@ function drawTotalChart(entries){
   var tots=chartData.map(function(d){return d.value;}), labs=chartData.map(function(d){return d.label;});
   var validTots=tots.filter(function(v){return v!==null;});
   updateTotalTouch(chartData,w,10,Math.max(1,w-20),type);
-  if(validTots.length<2){ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
+  if(validTots.length<2){updateTotalReference(null);ctx.fillStyle=(isLightMode?'#526174':'#a0aec0');ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('데이터 2개 이상 필요',w/2,h/2);return;}
   var mn=validTots[0],mx=validTots[0];
   for(var j=0;j<validTots.length;j++){if(validTots[j]<mn)mn=validTots[j];if(validTots[j]>mx)mx=validTots[j];}
   var pad=Math.max((mx-mn)*0.3,mx*0.05),mnA=Math.max(0,mn-pad),rng=mx-mnA||1;
   var pT=16,pB=26,pL=10,pR=10,cw=w-pL-pR,ch=h-pT-pB;
+  updateTotalReference({min:mnA,max:mnA+rng,top:pT,height:Math.max(1,ch)},validTots[validTots.length-1]);
   var n=tots.length;
   var step=Math.max(1,Math.ceil(n/Math.max(2,Math.min(8,Math.floor(w/56)))));
   var labelAt=function(i){return i===0||i===n-1||i%step===0;};
@@ -3641,6 +3716,7 @@ function init(){
   pCalYear=calYear; pCalMonth2=calMonth; loadTheme(); buildCal(); buildGrid(); buildPCal(); renderDash(); renderHist();
   depCalYear=calYear; depCalMonth=calMonth; buildDepCal(); renderDepositCard();
   initTotalTouch();
+  initTotalReference();
   initResponsive();
   window.addEventListener('resize',function(){requestAnimationFrame(fitAssetAmount);});
   if(MEM.scriptUrl){
